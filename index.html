@@ -125,7 +125,7 @@ function parseText(text){
  function letter(s){return String(s||'').replace(/[Ａ-Ｈａ-ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase()}
  function normAns(raw,type,hasOptions){
   let v=String(raw||'').trim();if(type==='judge'){const m=v.match(/^(√|×|X|x|对|错|正确|错误|T|F|TRUE|FALSE)/i);return m?m[1]:v}
-  if(hasOptions){const direct=v.match(/^\s*([A-HＡ-Ｈ]{1,8})\s*$/i);if(direct)return letter(direct[1]);const first=v.match(/^\s*([A-HＡ-Ｈ])\s*[.、．:：)）]/);if(first)return letter(first[1])}
+  if(hasOptions){const direct=v.match(/^\s*([A-HＡ-Ｈ]{1,8})\s*$/i);if(direct)return letter(direct[1]);if(/^\s*[A-HＡ-Ｈ](?:\s*[、,，;；和及]\s*[A-HＡ-Ｈ])+\s*$/.test(v))return letter(v.match(/[A-HＡ-Ｈ]/g).join(''));const first=v.match(/^\s*([A-HＡ-Ｈ])\s*[.、．:：)）]/);if(first)return letter(first[1])}
   return v;
  }
  function finish(){
@@ -137,7 +137,7 @@ function parseText(text){
   if(q.type==='judge'&&!q.options.length)q.options=['A. 对','B. 错'];
   if(!q.answer)q.qualityIssues.push(isSubjective(q.type)?'参考答案缺失':'标准答案缺失');
   if(q.type==='image')q.qualityIssues.push('Word/PDF 文本提取未包含图片，请在题库管理中编辑并附图');
-  if(q.answer)q.answer=normAns(q.answer,q.type,q.options.length>0);
+  if(q.answer){q.answer=normAns(q.answer,q.type,q.options.length>0);if(q.type==='single'&&/^[A-H]{2,8}$/.test(q.answer))q.type='multi'}
   q.points=Number(q.points)||2;
   q.qualityIssues.forEach(issue=>issues.push({number:q.number,stem:q.stem,issue}));
   out.push({...q,id:uid()});q=null;currentOption=-1;
@@ -162,6 +162,7 @@ function parseText(text){
   if(treat){q.include=true;if(q.type==='other')q.type='single';if(q.type==='blank'&&q.options.length===0)q.type='single';
    for(let i=0;i<marks.length;i++){const m=marks[i],end=i+1<marks.length?marks[i+1].index:s.length,val=s.slice(m.end,end).trim();q.options.push(m.label+'. '+val);currentOption=q.options.length-1}return}
   if(q.options.length&&currentOption>=0){q.options[currentOption]+=' '+s;return}
+  if(q.answer&&isSubjective(q.type)){q.answer+='\n'+s;return}
   q.stem+=(q.stem?'\n':'')+s;
  }
  for(const line of lines){
@@ -197,7 +198,7 @@ $('file').onchange=async e=>{
   else if(result&&Array.isArray(result.questions)){qs=result.questions;lastIssues=auditQuestions(qs)}
   else throw Error('JSON 文件不是题库文件。完整备份请使用“恢复完整 JSON 备份”。');
   if(!qs.length&&lastIssues.length===0)throw Error('没有识别到题目。');
-  const issues=lastIssues.concat(auditQuestions(qs));lastIssues=issues;
+  const issueMap=new Map();lastIssues.concat(auditQuestions(qs)).forEach(it=>issueMap.set((it.number||'')+'|'+(it.stem||'')+'|'+it.issue,it));const issues=[...issueMap.values()];lastIssues=issues;
   data.questions.push(...qs);save();
   m.className='notice '+(issues.length?'':'ok');
   const byType=['single','multi','judge','blank','definition','short','calculation','image'].map(t=>typeName(t)+' '+qs.filter(q=>q.type===t).length+' 道').join('，');
@@ -295,6 +296,7 @@ function getCorrectKeys(q){
  }
  if(q.type==='multi'){
   if(/^\s*[A-HＡ-Ｈ]{1,8}\s*$/.test(raw))return [...new Set(n.split(''))];
+  if(/^\s*[A-HＡ-Ｈ](?:\s*[、,，;；和及]\s*[A-HＡ-Ｈ])+\s*$/.test(raw))return [...new Set(raw.match(/[A-HＡ-Ｈ]/g).map(normalizeKey))];
   const re=/([A-HＡ-Ｈ])\s*[.．、:：)）]\s*/g;let m,keys=[];
   while((m=re.exec(raw)))keys.push(normalizeKey(m[1]));
   if(keys.length)return [...new Set(keys)];
@@ -469,10 +471,10 @@ function renderResult(rec,questions,answers){
  }).join('');
  document.querySelectorAll('[data-save-grade]').forEach(btn=>btn.onclick=()=>{
   const id=btn.dataset.saveGrade,input=document.querySelector('[data-grade="'+CSS.escape(id)+'"]');
-  const q=questions.find(x=>x.id===id),v=Number(input.value);
-  if(!input.value.trim()||!Number.isFinite(v)||v<0||v>(Number(q.points)||0)){alert('请输入 0 到 '+(Number(q.points)||0)+' 之间的分数');return}
+  const q=questions.find(x=>x.id===id),v=Number(input.value),max=q.points===undefined?2:Math.max(0,Number(q.points)||0);
+  if(!input.value.trim()||!Number.isFinite(v)||v<0||v>max){alert('请输入 0 到 '+max+' 之间的分数');return}
   rec.manualScores=rec.manualScores||{};rec.manualScores[id]=v;
-  updateWrongStatus(q,{auto:true,score:v,max:Number(q.points)||0,correct:v>=(Number(q.points)||0)});
+  updateWrongStatus(q,{auto:true,score:v,max,correct:v>=max});
   updateResultScore(rec);save();renderResult(rec,questions,answers);renderWrong();
  });
 }
@@ -483,7 +485,7 @@ function finish(auto){
  const completed={...exam,questions:JSON.parse(JSON.stringify(exam.questions)),answers:JSON.parse(JSON.stringify(exam.answers))};
  let baseScore=0,total=0,autoCount=0,subjectiveIds=[];
  completed.questions.forEach(q=>{
-  const points=Math.max(0,Number(q.points)||0);total+=points;
+  const points=q.points===undefined?2:Math.max(0,Number(q.points)||0);total+=points;
   const g=gradeQuestion(q,completed.answers[q.id],completed.multiScoreMode);
   if(g.auto){baseScore+=g.score;autoCount++;updateWrongStatus(q,g)}
   else subjectiveIds.push(q.id);
@@ -495,6 +497,7 @@ function finish(auto){
 }
 $('back').onclick=()=>page('home');
 $('backup').onclick=()=>{
+ if(exam)persistExam();
  const payload={app:'个人题库考试系统',version:2,exportedAt:new Date().toISOString(),data,activeExam:readResume()};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='个人题库完整备份-v2.json';a.click();URL.revokeObjectURL(url);
