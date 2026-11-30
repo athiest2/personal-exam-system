@@ -11,7 +11,7 @@
 <div id="resumeBox" class="card hide"><div class="row"><div><b>发现未完成的考试</b><div id="resumeInfo" class="sub">已保存答题进度</div></div><div class="row"><button id="resumeExam">继续考试</button><button id="discardResume" class="alt">放弃并删除进度</button></div></div></div>
 <div class="card"><h3>① 导入复习资料</h3><div class="sub">支持 DOCX 和可复制文字的 PDF。选项支持 A. / A、 / (A) / （A），可与题干同行或每项单独换行；答案写“答案：B”，多选写“答案：AB”。扫描版 PDF 暂不支持 OCR，导入后请在题库管理中核对。</div><div class="drop"><input id="file" type="file" accept=".docx,.pdf,.json"></div><div id="importMsg" class="notice hide"></div><div id="qualityReport" class="qitem hide"></div><div class="row" style="margin-top:10px"><button class="alt" id="sample">载入示例题库</button><button class="alt" id="add">手动添加题目</button></div>
 <div class="row" style="margin-top:12px"><label class="sub">恢复完整 JSON 备份：<input id="restoreFile" type="file" accept=".json,application/json"></label></div></div>
-<div class="card"><h3>② 创建模拟考试</h3><div class="two"><div class="field"><label>考试名称</label><input id="examName" value="章节模拟考试"></div><div class="field"><label>考试时长（分钟，0 为不限时）</label><input id="duration" type="number" min="0" value="60"></div><div class="field"><label>抽题数量（0 为全部）</label><input id="amount" type="number" min="0" value="0"></div><div class="field"><label>组卷方式</label><select id="shuffle"><option value="yes">随机抽题（选项固定按 A、B、C、D 排列）</option><option value="no">按题库顺序（选项固定按 A、B、C、D 排列）</option></select></div><div class="field"><label>答题模式</label><select id="mode"><option value="exam">正式考试：交卷后统一看答案</option><option value="practice">练习模式：作答后显示答案</option></select></div><div class="field"><label>题型范围</label><select id="types"><option value="all">全部题型</option><option value="choice">选择题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="subjective">主观题</option></select></div>
+<div class="card"><h3>② 创建模拟考试</h3><div class="two"><div class="field"><label>考试名称</label><input id="examName" value="章节模拟考试"></div><div class="field"><label>考试时长（分钟，0 为不限时）</label><input id="duration" type="number" min="0" value="60"></div><div class="field"><label>抽题数量（0 为全部）</label><input id="amount" type="number" min="0" value="0"></div><div class="field"><label>组卷方式</label><select id="shuffle"><option value="yes">随机抽题 + 随机打乱选项（重新编号）</option><option value="no">按题库顺序 + 保持选项原顺序</option></select></div><div class="field"><label>答题模式</label><select id="mode"><option value="exam">正式考试：交卷后统一看答案</option><option value="practice">练习模式：作答后显示答案</option></select></div><div class="field"><label>题型范围</label><select id="types"><option value="all">全部题型</option><option value="choice">选择题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="subjective">主观题</option></select></div>
 <div class="field"><label>多选题评分</label><select id="multiScore"><option value="strict">全选对才得分</option><option value="partial">按选项正确比例给分（错选倒扣）</option></select></div></div><button id="start">开始考试</button><span class="sub" id="ready" style="margin-left:10px">请先导入或载入示例题库</span></div>
 </section>
 <section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><input class="search" id="search" placeholder="搜索题干或选项"><div id="bankList"></div></section>
@@ -373,13 +373,43 @@ function updateWrongStatus(q,g){
 }
 function answer(q){return exam.answers[q.id]??(q.type==='multi'?[]:'')}
 function answered(q){const a=answer(q);return Array.isArray(a)?a.length>0:String(a??'').trim()!==''}
+function shuffleArray(items,random=Math.random){
+ const a=items.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+function randomizeQuestionOptions(question,random=Math.random){
+ const q={...question,options:Array.isArray(question.options)?question.options.slice():[]};
+ if(!['single','multi','judge'].includes(q.type)||q.options.length<2)return q;
+ const entries=splitInlineOptions(q.options).map((text,index)=>{
+  const m=text.match(/^\s*(?:([A-HＡ-Ｈ])\s*[.．、:：)）]|[（(]\s*([A-HＡ-Ｈ])\s*[）)])\s*/);
+  const raw=m&&(m[1]||m[2]);
+  const oldKey=raw?normalizeKey(raw):String.fromCharCode(65+index);
+  const body=m?text.slice(m[0].length).trim():text.trim();
+  return {oldKey,body,index};
+ });
+ if(entries.length<2)return q;
+ const correctKeys=getCorrectKeys(q);
+ // Without a reliable key-to-option mapping, keep this question unchanged to protect grading.
+ if(!correctKeys.length||correctKeys.some(key=>!entries.some(entry=>entry.oldKey===key)))return q;
+ const randomized=shuffleArray(entries,random),keyMap={};
+ q.options=randomized.map((entry,index)=>{
+  const newKey=String.fromCharCode(65+index);
+  keyMap[entry.oldKey]=newKey;
+  return newKey+'. '+entry.body;
+ });
+ const mapped=correctKeys.map(key=>keyMap[key]).filter(Boolean);
+ if(q.type==='multi')q.answer=[...new Set(mapped)].sort().join('');
+ else if(mapped.length)q.answer=mapped[0];
+ return q;
+}
 function start(source,isWrong){
  const selectedType=$('types').value;
  let qs=source.filter(q=>isWrong||(selectedType==='all')||(selectedType==='choice'&&['single','multi'].includes(q.type))||(selectedType==='subjective'&&isSubjective(q.type))||q.type===selectedType);
  if(!qs.length){alert('当前条件下没有题目');return}
  const amount=Number($('amount').value)||0;
  qs=JSON.parse(JSON.stringify(qs));
- if($('shuffle').value==='yes')qs=qs.sort(()=>Math.random()-.5);
+ if($('shuffle').value==='yes')qs=shuffleArray(qs).map(q=>randomizeQuestionOptions(q));
  if(amount>0)qs=qs.slice(0,amount);
  exam={name:isWrong?'错题练习':$('examName').value||'章节模拟考试',questions:qs,answers:{},checked:{},mode:$('mode').value,multiScoreMode:$('multiScore').value,remaining:(Number($('duration').value)||0)*60,duration:Number($('duration').value)||0,startedAt:Date.now()};
  index=0;$('examTitle').textContent=exam.name+(exam.mode==='practice'?' · 练习模式':' · 正式考试');
