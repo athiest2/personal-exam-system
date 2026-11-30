@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6fa"><title>个人题库考试系统</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--soft:#eff6ff;--green:#15803d;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.alt{background:#e9edf5;color:#344054}button:disabled{opacity:.4;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800}.muted,.sub{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#e9edf5;color:#344054}.tab.on{background:var(--blue);color:white}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}.big{font-size:28px;font-weight:800}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:13px;font-weight:650;color:#475467}.field input,.field select,.field textarea,input.search{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;background:white;color:var(--ink)}textarea{min-height:78px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drop{padding:20px;border:2px dashed #c7d2e2;border-radius:12px;text-align:center;background:#fafcff}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#eef2ff;color:#3730a3;font-size:12px}.qitem{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:white}.option{display:flex;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:white}.option:has(input:checked){border-color:var(--blue);background:var(--soft)}.option input{margin-top:5px}.nav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.nav button{padding:7px 0;background:#e9edf5;color:#344054}.nav button.done{background:#dbeafe;color:#1d4ed8}.nav button.cur{outline:2px solid var(--blue)}.hide{display:none!important}.notice{background:#fffbeb;color:#92400e;padding:10px;border-radius:9px;font-size:13px}.ok{background:#ecfdf3;color:#166534}.timer{font-size:20px;font-weight:800;color:#b42318}.bar{height:7px;background:#e9edf5;border-radius:8px;overflow:hidden;margin:10px 0}.bar>div{height:100%;background:var(--blue)}.stem{font-size:18px;font-weight:700;white-space:pre-wrap;margin:15px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0}@media(max-width:650px){.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.nav{grid-template-columns:repeat(6,1fr)}.brand{font-size:19px}}@media(max-width:400px){.grid{grid-template-columns:1fr}}
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--soft:#eff6ff;--green:#15803d;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.alt{background:#e9edf5;color:#344054}button:disabled{opacity:.4;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800}.muted,.sub{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#e9edf5;color:#344054}.tab.on{background:var(--blue);color:white}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}.big{font-size:28px;font-weight:800}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:13px;font-weight:650;color:#475467}.field input,.field select,.field textarea,input.search{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;background:white;color:var(--ink)}textarea{min-height:78px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drop{padding:20px;border:2px dashed #c7d2e2;border-radius:12px;text-align:center;background:#fafcff}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#eef2ff;color:#3730a3;font-size:12px}.qitem{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:white}.option{display:flex;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:white}.option:has(input:checked){border-color:var(--blue);background:var(--soft)}.option.correct{border-color:#16a34a;background:#f0fdf4;color:#166534}.option.correct input{accent-color:#16a34a}.option.incorrect{border-color:#dc2626;background:#fef2f2;color:#991b1b}.option.incorrect input{accent-color:#dc2626}.option input{margin-top:5px}.option:has(input:disabled){cursor:default}.nav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.nav button{padding:7px 0;background:#e9edf5;color:#344054}.nav button.done{background:#dbeafe;color:#1d4ed8}.nav button.cur{outline:2px solid var(--blue)}.hide{display:none!important}.notice{background:#fffbeb;color:#92400e;padding:10px;border-radius:9px;font-size:13px}.ok{background:#ecfdf3;color:#166534}.timer{font-size:20px;font-weight:800;color:#b42318}.bar{height:7px;background:#e9edf5;border-radius:8px;overflow:hidden;margin:10px 0}.bar>div{height:100%;background:var(--blue)}.stem{font-size:18px;font-weight:700;white-space:pre-wrap;margin:15px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0}@media(max-width:650px){.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.nav{grid-template-columns:repeat(6,1fr)}.brand{font-size:19px}}@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="brand">个人题库考试系统</div><div class="sub">电脑 / iPad 通用 · 题库和成绩保存在当前设备</div></div><div class="row"><span class="pill" id="count">题库 0 题</span><button class="alt" id="backup">导出备份</button></div></header>
 <nav class="tabs"><button class="tab on" data-page="home">考试中心</button><button class="tab" data-page="bank">题库管理</button><button class="tab" data-page="wrong">错题本</button><button class="tab" data-page="history">考试记录</button></nav>
@@ -159,16 +159,81 @@ function renderBank(){let s=$('search').value.toLowerCase();$('bankList').innerH
 $('search').oninput=renderBank;
 function renderWrong(){$('wrongList').innerHTML=data.wrong.map(id=>data.questions.find(q=>q.id===id)).filter(Boolean).map(q=>'<div class="qitem"><b>'+esc(q.stem)+'</b><div class="sub">正确答案：'+esc(q.answer)+'</div></div>').join('')||'<p class="muted">暂无错题</p>'}
 function renderHistory(){$('historyList').innerHTML=data.history.slice().reverse().map(h=>'<div class="qitem"><b>'+esc(h.name)+'</b><div class="sub">'+esc(h.date)+' · '+h.score+'/'+h.total+' 分 · 正确率 '+h.rate+'%</div></div>').join('')||'<p class="muted">暂无考试记录</p>'}
-function correct(q,a){let c=String(q.answer||'').trim().toUpperCase().replace(/[，,、\s]/g,'');if(q.type==='multi')return String(Array.isArray(a)?a.join(''):a||'').toUpperCase().replace(/[，,、\s]/g,'').split('').sort().join('')===c.split('').sort().join('');if(q.type==='blank')return c.split('|').some(x=>String(a||'').trim().toUpperCase()===x.trim());if(q.type==='judge'){let v=String(a).toUpperCase();if(['对','正确','√','T','TRUE'].includes(v))v='A';if(['错','错误','×','F','FALSE'].includes(v))v='B';if(['对','正确','√','T','TRUE'].includes(c))c='A';if(['错','错误','×','F','FALSE'].includes(c))c='B';return v===c}return String(a||'').toUpperCase()===c}
+function getCorrectKeys(q){
+ let raw=String(q.answer||'').trim();
+ const norm=x=>String(x||'').replace(/[Ａ-Ｈａ-ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase();
+ if(q.type==='multi'){
+  if(/^\s*[A-HＡ-Ｈ]{1,8}\s*$/.test(raw))return norm(raw).split('');
+  const re=/([A-HＡ-Ｈ])\s*[.．、:：)）]\s*/g;let m,keys=[];
+  while((m=re.exec(raw)))keys.push(norm(m[1]));
+  if(keys.length)return [...new Set(keys)];
+  return norm(raw).replace(/[^A-H]/g,'').split('');
+ }
+ const m=raw.match(/^\s*([A-HＡ-Ｈ])(?:\s*[.．、:：)）]|\s|$)/);
+ if(m)return [norm(m[1])];
+ const match=splitInlineOptions(q.options||[]).find(o=>String(o).trim()===raw);
+ if(match){const k=match.match(/^\s*([A-HＡ-Ｈ])/);if(k)return [norm(k[1])]}
+ return [];
+}
+function correct(q,a){
+ let c=String(q.answer||'').trim().toUpperCase().replace(/[，,、\s]/g,'');
+ if(q.type==='multi'){
+  const expected=getCorrectKeys(q).sort().join('');
+  return String(Array.isArray(a)?a.join(''):a||'').toUpperCase().replace(/[，,、\s]/g,'').split('').sort().join('')===expected;
+ }
+ if(q.type==='blank')return c.split('|').some(x=>String(a||'').trim().toUpperCase()===x.trim());
+ if(q.type==='judge'){
+  let v=String(a).toUpperCase();
+  if(['对','正确','√','T','TRUE'].includes(v))v='A';
+  if(['错','错误','×','F','FALSE'].includes(v))v='B';
+  if(['对','正确','√','T','TRUE'].includes(c))c='A';
+  if(['错','错误','×','F','FALSE'].includes(c))c='B';
+  return v===c;
+ }
+ const expected=getCorrectKeys(q)[0];
+ if(expected)return String(a||'').toUpperCase()===expected;
+ return String(a||'').toUpperCase()===c;
+}
 function start(source,isWrong){let t=$('types').value,qs=source.filter(q=>isWrong||t==='all'||(t==='choice'?['single','multi'].includes(q.type):q.type===t));if(!qs.length){alert('当前条件下没有题目');return}let n=Number($('amount').value)||0;if($('shuffle').value==='yes'){qs=qs.slice().sort(()=>Math.random()-.5).map(q=>({...q,options:(q.options||[]).slice().sort(()=>Math.random()-.5)}))}if(n>0)qs=qs.slice(0,n);exam={name:isWrong?'错题练习':$('examName').value,questions:qs,answers:{},checked:{},mode:$('mode').value,remaining:(Number($('duration').value)||0)*60,duration:Number($('duration').value)||0};index=0;$('examTitle').textContent=exam.name+(exam.mode==='practice'?' · 练习模式':' · 正式考试');page('exam');drawQ();if(timer)clearInterval(timer);timer=setInterval(()=>{if(!exam)return;if(exam.duration){exam.remaining--;clock();if(exam.remaining<=0)finish(true)}},1000);clock()}
 $('start').onclick=()=>start(data.questions,false);$('retry').onclick=()=>start(data.questions.filter(q=>data.wrong.includes(q.id)),true);
 function clock(){$('clock').textContent=exam&&exam.duration?String(Math.floor(exam.remaining/60)).padStart(2,'0')+':'+String(exam.remaining%60).padStart(2,'0'):'不限时'}
 function answer(q){return exam.answers[q.id]??(q.type==='multi'?[]:'')}
 function answered(q){let a=answer(q);return Array.isArray(a)?a.length>0:String(a).trim()!==''}
 function feedback(q){let f=$('feedback');if(exam.mode==='practice'&&exam.checked[q.id]){let ok=correct(q,answer(q));f.className='notice '+(ok?'ok':'');f.classList.remove('hide');f.textContent=(ok?'回答正确。':'回答错误。正确答案：'+q.answer)+(q.explain?' 解析：'+q.explain:'')}else f.classList.add('hide')}
-function drawQ(){if(!exam)return;let q=exam.questions[index],a=answer(q);$('progress').textContent='第 '+(index+1)+' / '+exam.questions.length+' 题';$('bar').style.width=((index+1)/exam.questions.length*100)+'%';$('kind').textContent=typeName(q.type);$('points').textContent=(q.points||2)+' 分';$('stem').textContent=q.stem;$('prev').disabled=index===0;$('next').disabled=index===exam.questions.length-1;
-if(q.type==='blank'){$('options').innerHTML='<div class="field"><label>填写答案</label><input id="blank" value="'+esc(a)+'" placeholder="请输入答案"></div>';$('blank').oninput=e=>{exam.answers[q.id]=e.target.value;if(exam.mode==='practice'){exam.checked[q.id]=true;feedback(q)}}}else{$('options').innerHTML=splitInlineOptions(q.options||[]).map(o=>{let key=(o.match(/^([A-H])/i)||[])[1]||o;let checked=q.type==='multi'?a.includes(key):a===key;return '<label class="option"><input type="'+(q.type==='multi'?'checkbox':'radio')+'" name="opt" value="'+esc(key)+'" '+(checked?'checked':'')+'><span>'+esc(o)+'</span></label>'}).join('');$('options').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{if(q.type==='multi'){let v=answer(q).slice();if(inp.checked)v.push(inp.value);else v=v.filter(x=>x!==inp.value);exam.answers[q.id]=v.sort()}else exam.answers[q.id]=inp.value;if(exam.mode==='practice'){exam.checked[q.id]=true;feedback(q)}drawNav()})}
-feedback(q);drawNav()}
+function drawQ(){
+ if(!exam)return;
+ let q=exam.questions[index],a=answer(q),locked=exam.mode==='practice'&&!!exam.checked[q.id];
+ $('progress').textContent='第 '+(index+1)+' / '+exam.questions.length+' 题';
+ $('bar').style.width=((index+1)/exam.questions.length*100)+'%';
+ $('kind').textContent=typeName(q.type);$('points').textContent=(q.points||2)+' 分';
+ $('stem').textContent=q.stem;$('prev').disabled=index===0;$('next').disabled=index===exam.questions.length-1;
+ if(q.type==='blank'){
+  $('options').innerHTML='<div class="field"><label>填写答案</label><input id="blank" value="'+esc(a)+'" placeholder="请输入答案" '+(locked?'disabled':'')+'></div>'+(exam.mode==='practice'&&!locked?'<button id="confirmBlank">确认答案</button>':'');
+  if($('blank'))$('blank').oninput=e=>{exam.answers[q.id]=e.target.value;drawNav()};
+  if($('confirmBlank'))$('confirmBlank').onclick=()=>{exam.checked[q.id]=true;drawQ()};
+ }else{
+  let correctKeys=getCorrectKeys(q);
+  $('options').innerHTML=splitInlineOptions(q.options||[]).map(o=>{
+   let key=(o.match(/^\s*([A-HＡ-Ｈ])/i)||[])[1]||o;
+   key=String(key).replace(/[Ａ-Ｈａ-ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase();
+   let selected=q.type==='multi'?a.includes(key):a===key;
+   let isCorrect=correctKeys.includes(key);
+   let cls=locked?(isCorrect?' correct':selected&&!isCorrect?' incorrect':''):'';
+   return '<label class="option'+cls+'"><input type="'+(q.type==='multi'?'checkbox':'radio')+'" name="opt" value="'+esc(key)+'" '+(selected?'checked':'')+' '+(locked?'disabled':'')+'><span>'+esc(o)+'</span></label>';
+  }).join('')+(exam.mode==='practice'&&q.type==='multi'&&!locked?'<button id="confirmMulti">确认答案</button>':'');
+  $('options').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{
+   if(q.type==='multi'){
+    let v=answer(q).slice();if(inp.checked)v.push(inp.value);else v=v.filter(x=>x!==inp.value);exam.answers[q.id]=v.sort();
+   }else{
+    exam.answers[q.id]=inp.value;
+    if(exam.mode==='practice')exam.checked[q.id]=true;
+   }
+   if(exam.mode==='practice'&&q.type!=='multi'&&exam.checked[q.id])drawQ();else drawNav();
+  });
+  if($('confirmMulti'))$('confirmMulti').onclick=()=>{exam.checked[q.id]=true;drawQ()};
+ }
+ feedback(q);drawNav();
+}
 function drawNav(){$('answered').textContent='已答 '+exam.questions.filter(answered).length+' 题';$('nav').innerHTML=exam.questions.map((q,i)=>'<button class="'+(answered(q)?'done ':'')+(i===index?'cur':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{index=Number(b.dataset.i);drawQ()})}
 $('prev').onclick=()=>{index--;drawQ()};$('next').onclick=()=>{index++;drawQ()};$('submit').onclick=()=>{let n=exam.questions.filter(q=>!answered(q)).length;if(n&&!confirm('还有 '+n+' 道题未答，确定交卷？'))return;finish(false)};
 function finish(auto){if(timer)clearInterval(timer);let score=0,total=0,okN=0;exam.questions.forEach(q=>{let p=Number(q.points)||2;total+=p;if(correct(q,answer(q))){score+=p;okN++}else if(!data.wrong.includes(q.id))data.wrong.push(q.id)});let rec={name:exam.name,score,total,rate:Math.round(okN/exam.questions.length*100),date:new Date().toLocaleString()};data.history.push(rec);save();$('score').textContent=score+' / '+total+' 分';$('meta').textContent=okN+' / '+exam.questions.length+' 题正确 · 正确率 '+rec.rate+'%'+(auto?' · 时间到自动交卷':'');$('review').innerHTML=exam.questions.map((q,i)=>'<div class="qitem"><span class="pill">'+typeName(q.type)+'</span> <b>'+ (correct(q,answer(q))?'正确':'错误')+'</b><p>'+ (i+1)+'. '+esc(q.stem)+'</p><div class="sub">你的答案：'+esc(Array.isArray(answer(q))?answer(q).join(''):answer(q)||'未作答')+'<br>正确答案：'+esc(q.answer)+(q.explain?'<br>解析：'+esc(q.explain):'')+'</div></div>').join('');exam=null;page('result')}
