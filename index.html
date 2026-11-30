@@ -92,8 +92,9 @@ function splitInlineOptions(input){
 function orderedOptions(input){
  const values=splitInlineOptions(input);
  return values.map((text,index)=>{
-  const m=text.match(/^\s*([A-HＡ-Ｈ])\s*[.．、:：)）]/);
-  const label=m?String(m[1]).replace(/[Ａ-Ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase():'';
+  const m=text.match(/^\s*(?:([A-HＡ-Ｈ])\s*[.．、:：)）]|[（(]\s*([A-HＡ-Ｈ])\s*[）)])/);
+  const rawLabel=m&&(m[1]||m[2]);
+  const label=rawLabel?String(rawLabel).replace(/[Ａ-Ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase():'';
   return {text,index,label};
  }).sort((a,b)=>{
   if(a.label&&b.label)return a.label.charCodeAt(0)-b.label.charCodeAt(0)||a.index-b.index;
