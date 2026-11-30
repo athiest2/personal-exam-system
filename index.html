@@ -5,21 +5,22 @@
 :root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--soft:#eff6ff;--green:#15803d;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.alt{background:#e9edf5;color:#344054}button:disabled{opacity:.4;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800}.muted,.sub{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#e9edf5;color:#344054}.tab.on{background:var(--blue);color:white}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}.big{font-size:28px;font-weight:800}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:13px;font-weight:650;color:#475467}.field input,.field select,.field textarea,input.search{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;background:white;color:var(--ink)}textarea{min-height:78px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drop{padding:20px;border:2px dashed #c7d2e2;border-radius:12px;text-align:center;background:#fafcff}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#eef2ff;color:#3730a3;font-size:12px}.qitem{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:white}.option{display:flex;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:white}.option:has(input:checked){border-color:var(--blue);background:var(--soft)}.option.correct{border-color:#16a34a;background:#f0fdf4;color:#166534}.option.correct input{accent-color:#16a34a}.option.incorrect{border-color:#dc2626;background:#fef2f2;color:#991b1b}.option.incorrect input{accent-color:#dc2626}.option input{margin-top:5px}.option:has(input:disabled){cursor:default}.nav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.nav button{padding:7px 0;background:#e9edf5;color:#344054}.nav button.done{background:#dbeafe;color:#1d4ed8}.nav button.cur{outline:2px solid var(--blue)}.hide{display:none!important}.notice{background:#fffbeb;color:#92400e;padding:10px;border-radius:9px;font-size:13px}.ok{background:#ecfdf3;color:#166534}.timer{font-size:20px;font-weight:800;color:#b42318}.bar{height:7px;background:#e9edf5;border-radius:8px;overflow:hidden;margin:10px 0}.bar>div{height:100%;background:var(--blue)}.stem{font-size:18px;font-weight:700;white-space:pre-wrap;margin:15px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0}.qimage{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:12px 0;border:1px solid var(--line);border-radius:10px}.quality-item{padding:6px 0;border-bottom:1px solid var(--line)}.mastered{color:var(--green)}.subjective-answer{min-height:120px}.resume-tag{color:var(--green);font-weight:700}.small-btn{padding:6px 10px;font-size:12px}@media(max-width:650px){.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.nav{grid-template-columns:repeat(6,1fr)}.brand{font-size:19px}}@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="brand">个人题库考试系统</div><div class="sub">电脑 / iPad 通用 · 题库和成绩保存在当前设备</div></div><div class="row"><span class="pill" id="count">题库 0 题</span><button class="alt" id="backup">导出备份</button></div></header>
-<nav class="tabs"><button class="tab on" data-page="home">考试中心</button><button class="tab" data-page="bank">题库管理</button><button class="tab" data-page="wrong">错题本</button><button class="tab" data-page="history">考试记录</button></nav>
+<nav class="tabs"><button class="tab on" data-page="home">考试中心</button><button class="tab" data-page="groups">科目分组</button><button class="tab" data-page="bank">题库管理</button><button class="tab" data-page="wrong">错题本</button><button class="tab" data-page="history">考试记录</button></nav>
 <section id="home" class="page">
 <div class="grid"><div class="card"><div class="muted">题库总量</div><div class="big" id="total">0</div></div><div class="card"><div class="muted">待复习错题</div><div class="big" id="wrongN">0</div></div><div class="card"><div class="muted">考试次数</div><div class="big" id="historyN">0</div></div></div>
 <div id="resumeBox" class="card hide"><div class="row"><div><b>发现未完成的考试</b><div id="resumeInfo" class="sub">已保存答题进度</div></div><div class="row"><button id="resumeExam">继续考试</button><button id="discardResume" class="alt">放弃并删除进度</button></div></div></div>
-<div class="card"><h3>① 导入复习资料</h3><div class="sub">支持 DOCX 和可复制文字的 PDF。选项支持 A. / A、 / (A) / （A），可与题干同行或每项单独换行；答案写“答案：B”，多选写“答案：AB”。扫描版 PDF 暂不支持 OCR，导入后请在题库管理中核对。</div><div class="drop"><input id="file" type="file" accept=".docx,.pdf,.json"></div><div id="importMsg" class="notice hide"></div><div id="qualityReport" class="qitem hide"></div><div class="row" style="margin-top:10px"><button class="alt" id="sample">载入示例题库</button><button class="alt" id="add">手动添加题目</button></div>
+<div class="card"><h3>① 导入复习资料</h3><div class="field"><label>导入到科目</label><select id="importGroup"></select></div><div class="sub">支持 DOCX 和可复制文字的 PDF。选项支持 A. / A、 / (A) / （A），可与题干同行或每项单独换行；答案写“答案：B”，多选写“答案：AB”。扫描版 PDF 暂不支持 OCR，导入后请在题库管理中核对。</div><div class="drop"><input id="file" type="file" accept=".docx,.pdf,.json"></div><div id="importMsg" class="notice hide"></div><div id="qualityReport" class="qitem hide"></div><div class="row" style="margin-top:10px"><button class="alt" id="sample">载入示例题库</button><button class="alt" id="add">手动添加题目</button></div>
 <div class="row" style="margin-top:12px"><label class="sub">恢复完整 JSON 备份：<input id="restoreFile" type="file" accept=".json,application/json"></label></div></div>
-<div class="card"><h3>② 创建模拟考试</h3><div class="two"><div class="field"><label>考试名称</label><input id="examName" value="章节模拟考试"></div><div class="field"><label>考试时长（分钟，0 为不限时）</label><input id="duration" type="number" min="0" value="60"></div><div class="field"><label>抽题数量（0 为全部）</label><input id="amount" type="number" min="0" value="0"></div><div class="field"><label>组卷方式</label><select id="shuffle"><option value="yes">随机抽题 + 随机打乱选项（重新编号）</option><option value="no">按题库顺序 + 保持选项原顺序</option></select></div><div class="field"><label>答题模式</label><select id="mode"><option value="exam">正式考试：交卷后统一看答案</option><option value="practice">练习模式：作答后显示答案</option></select></div><div class="field"><label>题型范围</label><select id="types"><option value="all">全部题型</option><option value="choice">选择题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="subjective">主观题</option></select></div>
+<div class="card"><h3>② 创建模拟考试</h3><div class="two"><div class="field"><label>考试名称</label><input id="examName" value="章节模拟考试"></div><div class="field"><label>复习科目</label><select id="examGroup"></select></div><div class="field"><label>考试时长（分钟，0 为不限时）</label><input id="duration" type="number" min="0" value="60"></div><div class="field"><label>抽题数量（0 为全部）</label><input id="amount" type="number" min="0" value="0"></div><div class="field"><label>组卷方式</label><select id="shuffle"><option value="yes">随机抽题 + 随机打乱选项（重新编号）</option><option value="no">按题库顺序 + 保持选项原顺序</option></select></div><div class="field"><label>答题模式</label><select id="mode"><option value="exam">正式考试：交卷后统一看答案</option><option value="practice">练习模式：作答后显示答案</option></select></div><div class="field"><label>题型范围</label><select id="types"><option value="all">全部题型</option><option value="choice">选择题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="subjective">主观题</option></select></div>
 <div class="field"><label>多选题评分</label><select id="multiScore"><option value="strict">全选对才得分</option><option value="partial">按选项正确比例给分（错选倒扣）</option></select></div></div><button id="start">开始考试</button><span class="sub" id="ready" style="margin-left:10px">请先导入或载入示例题库</span></div>
 </section>
-<section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><input class="search" id="search" placeholder="搜索题干或选项"><div id="bankList"></div></section>
-<section id="wrong" class="page hide"><h2>错题本</h2><div id="wrongList"></div><button id="retry">用错题生成练习</button></section>
+<section id="groups" class="page hide"><div class="row"><h2>科目分组</h2><span class="pill" id="groupCount">0 个科目</span></div><div class="card"><div class="sub">为不同课程建立独立题库。导入资料时选择科目，组卷和错题复习时可以按科目筛选。旧题库会自动放入“未分组”。</div><div class="row"><input id="newGroupName" class="search" style="flex:1;min-width:180px" placeholder="输入新科目名称，例如：机械制造"><button id="createGroup">创建分组</button></div></div><div id="groupList"></div></section>
+<section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><div class="field"><label>查看科目</label><select id="bankGroupFilter"></select></div><input class="search" id="search" placeholder="搜索题干或选项"><div id="bankList"></div></section>
+<section id="wrong" class="page hide"><h2>错题本</h2><div class="field"><label>复习科目</label><select id="wrongGroupFilter"></select></div><div id="wrongList"></div><button id="retry">用错题生成练习</button></section>
 <section id="history" class="page hide"><h2>考试记录</h2><div id="historyList"></div></section>
 <section id="exam" class="page hide"><div class="card"><div class="row"><b id="examTitle">模拟考试</b><span class="timer" id="clock">不限时</span></div><div id="progress" class="sub"></div><div class="bar"><div id="bar" style="width:0"></div></div></div><div class="card"><div class="row"><span class="pill" id="kind"></span><span class="sub" id="points"></span></div><div class="stem" id="stem"></div><div id="options"></div><div id="feedback" class="notice hide"></div><div class="row"><button class="alt" id="prev">上一题</button><span><button class="alt" id="next">下一题</button> <button id="submit">交卷</button></span></div></div><div class="card"><div class="row"><b>答题卡</b><span class="sub" id="answered"></span></div><div class="nav" id="nav"></div></div></section>
 <section id="result" class="page hide"><div class="card" style="text-align:center"><div class="muted">本次成绩</div><div class="big" style="font-size:38px" id="score"></div><div id="meta" class="sub"></div><button id="back">返回考试中心</button></div><h3>答案与解析</h3><div id="review"></div></section>
-<div id="editor" class="card hide"><h3 id="editTitle">添加题目</h3><div class="field"><label>题型</label><select id="eType"><option value="single">单选题</option><option value="multi">多选题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="definition">名词解释</option><option value="short">简答题</option><option value="calculation">计算题</option><option value="image">图片题（主观）</option></select></div><div class="field"><label>题干</label><textarea id="eStem"></textarea></div><div class="field"><label>选项（每行一项，如 A. xxx；填空题留空）</label><textarea id="eOptions"></textarea></div><div class="field"><label>正确答案 / 参考答案（多选填 ABC；填空多个答案用 | 分隔）</label><textarea id="eAnswer"></textarea></div><div class="field"><label>解析</label><textarea id="eExplain"></textarea></div><div class="field"><label>题目图片（可选，上传后自动压缩）</label><input id="eImage" type="file" accept="image/*"><div id="imagePreview"></div></div><div class="field"><label>分值</label><input id="ePoints" type="number" min="0" step="0.5" value="2"></div><div class="row"><button id="saveQ">保存</button><button class="alt" id="cancelQ">取消</button></div></div>
+<div id="editor" class="card hide"><h3 id="editTitle">添加题目</h3><div class="field"><label>科目分组</label><select id="eGroup"></select></div><div class="field"><label>题型</label><select id="eType"><option value="single">单选题</option><option value="multi">多选题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="definition">名词解释</option><option value="short">简答题</option><option value="calculation">计算题</option><option value="image">图片题（主观）</option></select></div><div class="field"><label>题干</label><textarea id="eStem"></textarea></div><div class="field"><label>选项（每行一项，如 A. xxx；填空题留空）</label><textarea id="eOptions"></textarea></div><div class="field"><label>正确答案 / 参考答案（多选填 ABC；填空多个答案用 | 分隔）</label><textarea id="eAnswer"></textarea></div><div class="field"><label>解析</label><textarea id="eExplain"></textarea></div><div class="field"><label>题目图片（可选，上传后自动压缩）</label><input id="eImage" type="file" accept="image/*"><div id="imagePreview"></div></div><div class="field"><label>分值</label><input id="ePoints" type="number" min="0" step="0.5" value="2"></div><div class="row"><button id="saveQ">保存</button><button class="alt" id="cancelQ">取消</button></div></div>
 <div class="footer">个人题库考试系统 · 定期导出 JSON 备份，避免浏览器数据清理导致丢失</div></main>
 <script>
 (function(){
@@ -29,11 +30,14 @@ let data={questions:[],wrong:[],wrongMeta:{},history:[]},exam=null,index=0,timer
 function normalizeData(raw){
  raw=raw&&typeof raw==='object'?raw:{};
  const questions=Array.isArray(raw.questions)?raw.questions:[];
+ const groups=Array.isArray(raw.groups)?raw.groups.map(x=>String(x).trim()).filter(Boolean):[];
+ if(!groups.includes('未分组'))groups.unshift('未分组');
+ questions.forEach(q=>{q.group=String(q.group||'未分组').trim()||'未分组';if(!groups.includes(q.group))groups.push(q.group)});
  const oldWrong=Array.isArray(raw.wrong)?raw.wrong:[];
  const wrong=oldWrong.map(x=>typeof x==='string'?x:x&&x.id).filter(Boolean);
  const wrongMeta=raw.wrongMeta&&typeof raw.wrongMeta==='object'?raw.wrongMeta:{};
  questions.forEach(q=>{if(q&&q.id&&!wrongMeta[q.id])wrongMeta[q.id]={wrongCount:0,correctStreak:0,mastered:false,lastAt:null}});
- return {questions,wrong:[...new Set(wrong)],wrongMeta,history:Array.isArray(raw.history)?raw.history:[]};
+ return {questions,groups:[...new Set(groups)],wrong:[...new Set(wrong)],wrongMeta,history:Array.isArray(raw.history)?raw.history:[]};
 }
 try{data=normalizeData(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=normalizeData({})}
 function uid(){return 'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -59,6 +63,56 @@ function renderResumeBox(){
   $('resumeInfo').textContent='考试：'+(saved.exam.name||'未命名')+' · 已答 '+n+'/'+saved.exam.questions.length+' 题 · 自动保存于 '+new Date(saved.savedAt||Date.now()).toLocaleString();
  }else $('resumeBox').classList.add('hide');
 }
+function groupNames(){return [...new Set(['未分组',...(data.groups||[]),...data.questions.map(q=>q.group||'未分组')])]}
+function refreshGroupControls(){
+ const groups=groupNames();
+ const set=(id,includeAll,allLabel)=>{
+  const el=$(id);if(!el)return;
+  const old=el.value;
+  const opts=(includeAll?[['all',allLabel||'全部科目']]:[]).concat(groups.map(g=>[g,g]));
+  el.innerHTML=opts.map(([v,label])=>'<option value="'+esc(v)+'">'+esc(label)+'</option>').join('');
+  el.value=opts.some(([v])=>v===old)?old:(includeAll?'all':'未分组');
+ };
+ set('importGroup',false);set('eGroup',false);set('bankGroupFilter',true,'全部科目');set('examGroup',true,'全部科目');set('wrongGroupFilter',true,'全部科目');
+}
+function ensureGroup(name){
+ const value=String(name||'').trim()||'未分组';
+ if(!data.groups.includes(value))data.groups.push(value);
+ return value;
+}
+function renderGroups(){
+ refreshGroupControls();
+ $('groupCount').textContent=groupNames().length+' 个科目';
+ $('groupList').innerHTML=groupNames().map(g=>{
+  const count=data.questions.filter(q=>(q.group||'未分组')===g).length;
+  const safe=esc(g);
+  return '<div class="qitem"><div class="row"><div><b>'+safe+'</b><div class="sub">'+count+' 道题目</div></div><span><button class="alt small-btn" data-rename-group="'+safe+'">重命名</button> '+(g==='未分组'?'':'<button class="alt small-btn" data-delete-group="'+safe+'">删除分组</button>')+'</span></div></div>';
+ }).join('');
+ document.querySelectorAll('[data-rename-group]').forEach(btn=>btn.onclick=()=>{
+  const old=btn.dataset.renameGroup,next=prompt('请输入新的科目名称',old);
+  if(next===null)return;const name=String(next).trim();
+  if(!name){alert('科目名称不能为空');return}
+  if(name!==old&&data.groups.includes(name)){alert('该科目名称已经存在');return}
+  data.groups=data.groups.map(x=>x===old?name:x);
+  data.questions.forEach(q=>{if((q.group||'未分组')===old)q.group=name});
+  const pending=readResume();if(pending&&pending.exam){pending.exam.questions.forEach(q=>{if((q.group||'未分组')===old)q.group=name});localStorage.setItem(EXAM_KEY,JSON.stringify(pending))}
+  save();refreshGroupControls();renderGroups();
+ });
+ document.querySelectorAll('[data-delete-group]').forEach(btn=>btn.onclick=()=>{
+  const name=btn.dataset.deleteGroup;
+  const count=data.questions.filter(q=>(q.group||'未分组')===name).length;
+  if(!confirm('删除分组“'+name+'”？其中 '+count+' 道题将移动到“未分组”，不会删除题目。'))return;
+  data.groups=data.groups.filter(x=>x!==name);
+  data.questions.forEach(q=>{if((q.group||'未分组')===name)q.group='未分组'});
+  save();refreshGroupControls();renderGroups();
+ });
+}
+$('createGroup').onclick=()=>{
+ const name=$('newGroupName').value.trim();
+ if(!name){alert('请先输入科目名称');return}
+ if(groupNames().includes(name)){alert('该科目已经存在');return}
+ data.groups.push(name);$('newGroupName').value='';save();refreshGroupControls();renderGroups();
+};
 function renderStats(){
  $('count').textContent='题库 '+data.questions.length+' 题';$('total').textContent=data.questions.length;
  $('wrongN').textContent=data.wrong.filter(id=>!data.wrongMeta[id]?.mastered).length;
@@ -69,7 +123,7 @@ function renderStats(){
 function page(id){
  document.querySelectorAll('.page').forEach(x=>x.classList.add('hide'));$(id).classList.remove('hide');
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.page===id));
- if(id==='bank')renderBank();if(id==='wrong')renderWrong();if(id==='history')renderHistory();
+ if(id==='groups')renderGroups();if(id==='bank')renderBank();if(id==='wrong')renderWrong();if(id==='history')renderHistory();
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
 function splitInlineOptions(input){
