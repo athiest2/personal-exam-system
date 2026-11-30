@@ -30,8 +30,74 @@ function typeName(t){return ({single:'单选题',multi:'多选题',judge:'判断
 function renderStats(){$('count').textContent='题库 '+data.questions.length+' 题';$('total').textContent=data.questions.length;$('wrongN').textContent=data.wrong.length;$('historyN').textContent=data.history.length;$('ready').textContent=data.questions.length?'已准备 '+data.questions.length+' 道题':'请先导入或载入示例题库'}
 function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hide'));$(id).classList.remove('hide');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.page===id));if(id==='bank')renderBank();if(id==='wrong')renderWrong();if(id==='history')renderHistory()}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
-function parseText(text){let lines=text.replace(/\r/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean),out=[],q=null;const start=/^(?:第\s*)?(\d{1,4})\s*[.、．)）:：]\s*(.*)$/;const opt=/^([A-HＡ-Ｈ])\s*[.、．)）:：]\s*(.*)$/i;const ans=/^(?:参考答案|正确答案|答案|答)\s*[:：.、]?\s*(.*)$/i;const exp=/^(?:解析|解答|分析)\s*[:：]?\s*(.*)$/i;function done(){if(!q||!q.stem.trim())return;q.options=q.options.filter(Boolean);q.type=q.type||(q.options.length?'single':'blank');if(q.type==='judge'&&!q.options.length)q.options=['A. 对','B. 错'];if(q.answer)out.push({...q,id:uid(),points:2})}
-for(const line of lines){let m=line.match(start);if(m){done();q={stem:m[2],options:[],answer:'',explain:'',type:''};let t=line.match(/【(单选|多选|判断|填空)】|\((单选|多选|判断|填空)\)/);if(t){let v=t[1]||t[2];q.type=({单选:'single',多选:'multi',判断:'judge',填空:'blank'})[v]}continue}if(!q)continue;let o=line.match(opt);if(o){q.options.push(o[1].toUpperCase()+'. '+o[2]);continue}let a=line.match(ans);if(a){q.answer=a[1].replace(/[。；;]$/,'').trim();if(!q.type&&q.options.length>1&&q.answer.replace(/[，,、\s]/g,'').length>1)q.type='multi';continue}let e=line.match(exp);if(e){q.explain=e[1];continue}if(!q.answer)q.stem+='\n'+line;else q.explain+='\n'+line}done();return out}
+function parseText(text){
+const lines=String(text||'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n').map(s=>s.replace(/[ \t]+/g,' ').trim()).filter(Boolean);
+const out=[];let q=null,currentOption=-1;
+const qStart=/^(?:第\s*)?(\d{1,4})\s*[.、．)）:：]\s*(.*)$/;
+const qParen=/^[（(]\s*(\d{1,4})\s*[）)]\s*(.*)$/;
+const answerRe=/(?:参考答案|正确答案|答案|答)\s*[:：]\s*(.+)$/i;
+const explainRe=/(?:解析|解答|分析)\s*[:：]\s*(.*)$/i;
+const typeMap={'单选':'single','单选题':'single','多选':'multi','多选题':'multi','判断':'judge','判断题':'judge','填空':'blank','填空题':'blank'};
+function normalizeLetter(ch){return ch&&/[Ａ-Ｈａ-ｈ]/.test(ch)?String.fromCharCode(ch.charCodeAt(0)-65248):String(ch||'').toUpperCase()}
+function finish(){
+ if(!q||!q.stem.trim())return;
+ q.stem=q.stem.trim().replace(/\s+$/,'');
+ q.options=q.options.filter(Boolean);
+ if(!q.type)q.type=q.options.length?'single':'blank';
+ if(q.type==='judge'&&!q.options.length)q.options=['A. 对','B. 错'];
+ if(!q.type&&/^(对|错|正确|错误|√|×|是|否)$/.test(q.answer))q.type='judge';
+ if(q.answer){let ans=q.answer.replace(/[。；;，,、\s]/g,'').toUpperCase();if(!q.type&&q.options.length>1&&ans.length>1)q.type='multi';out.push({...q,id:uid(),points:2})}
+}
+function begin(line,rest){
+ finish();q={stem:'',options:[],answer:'',explain:'',type:''};currentOption=-1;
+ let tag=String(line+' '+rest).match(/[【\[(（]\s*(单选题?|多选题?|判断题?|填空题?)\s*[】\])）]/);
+ if(tag)q.type=typeMap[tag[1]];
+ rest=String(rest||'').replace(/[【\[(（]\s*(?:单选题?|多选题?|判断题?|填空题?)\s*[】\])）]/g,'').trim();
+ processContent(rest);
+}
+function optionMarkers(s){
+ const re=/[（(]\s*([A-HＡ-Ｈａ-ｈ])\s*[）)]|([A-HＡ-Ｈａ-ｈ])\s*[.、．:：)）]\s*/g;
+ const found=[];let m;
+ while((m=re.exec(s))){
+  const label=normalizeLetter(m[1]||m[2]);const before=s[m.index-1]||'';
+  if(/[A-Za-z0-9_]/.test(before))continue;
+  found.push({index:m.index,end:re.lastIndex,label});
+ }
+ return found;
+}
+function processContent(raw){
+ if(!q||!raw)return;
+ let s=String(raw).trim();if(!s)return;
+ const ex=s.match(explainRe);
+ if(ex){let before=s.slice(0,ex.index).trim();if(before)processContent(before);q.explain+=(q.explain?'\n':'')+ex[1].trim();return}
+ const an=s.match(answerRe);
+ if(an){let before=s.slice(0,an.index).trim();if(before)processContent(before);q.answer=an[1].trim().replace(/[。；;]$/,'').replace(/^[【\[(（]|[】\])）]$/g,'');return}
+ const marks=optionMarkers(s);
+ // A/B/C/D can appear inline after the stem, or on individual paragraphs.
+ const treatAsOptions=marks.length>=2||(marks.length===1&&(marks[0].index===0||q.options.length>0||/^[（(]?[A-HＡ-Ｈａ-ｈ]/.test(s)));
+ if(treatAsOptions){
+  if(marks.length){
+   if(q.options.length===0&&marks[0].index>0)q.stem+=(q.stem?'\n':'')+s.slice(0,marks[0].index).trim();
+   else if(q.options.length===0&&marks[0].index===0&&q.stem===''){/* option begins at start */}
+   for(let i=0;i<marks.length;i++){
+    const m=marks[i],end=i+1<marks.length?marks[i+1].index:s.length;
+    const value=s.slice(m.end,end).trim();
+    q.options.push(m.label+'. '+value);currentOption=q.options.length-1;
+   }
+   return;
+  }
+ }
+ if(q.options.length&&currentOption>=0){q.options[currentOption]+=' '+s;return}
+ q.stem+=(q.stem?'\n':'')+s;
+}
+for(const line of lines){
+ let m=line.match(qStart)||line.match(qParen);
+ if(m){begin(line,m[2]);continue}
+ if(!q)continue;
+ processContent(line);
+}
+finish();return out
+}
 async function extract(file){let ext=file.name.toLowerCase().split('.').pop();if(ext==='json'){let b=JSON.parse(await file.text());return b.questions||[]}if(ext==='docx'){if(!window.mammoth)throw Error('Word 解析组件未加载，请刷新页面并检查网络');return (await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value}if(ext==='pdf'){if(!window.pdfjsLib)throw Error('PDF 解析组件未加载，请刷新页面并检查网络');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let p=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,s='';for(let i=1;i<=p.numPages;i++){let c=await (await p.getPage(i)).getTextContent();s+=c.items.map(x=>x.str).join('\n')+'\n'}return s}throw Error('仅支持 DOCX、PDF 或本系统 JSON 备份')}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;let m=$('importMsg');m.classList.remove('hide');m.textContent='正在读取…';try{let result=await extract(f);if(Array.isArray(result)){data.questions.push(...result)}else{let qs=parseText(result);if(!qs.length)throw Error('没有识别到标准题目。请检查格式：每题以“1.”开头，答案行写“答案：B”');data.questions.push(...qs)}save();m.className='notice ok';m.textContent='导入完成。当前题库 '+data.questions.length+' 题。请到“题库管理”逐题检查题干、选项和答案。'}catch(err){m.textContent='导入失败：'+err.message}e.target.value=''};
 $('sample').onclick=()=>{data.questions.push({id:uid(),type:'single',stem:'平面机构中，两个构件通过点或线接触形成的运动副称为？',options:['A. 低副','B. 高副','C. 移动副','D. 转动副'],answer:'B',explain:'高副为点或线接触。',points:2},{id:uid(),type:'judge',stem:'平面低副的接触形式是面接触。',options:['A. 对','B. 错'],answer:'A',explain:'低副是面接触。',points:2},{id:uid(),type:'multi',stem:'下列哪些属于常见平面低副？',options:['A. 转动副','B. 移动副','C. 螺旋副','D. 齿轮副'],answer:'AB',explain:'转动副、移动副属于平面低副。',points:3},{id:uid(),type:'blank',stem:'机构的自由度数通常用字母____表示。',options:[],answer:'F',explain:'机构自由度通常记为 F。',points:2});save();alert('已添加示例题目。')};
