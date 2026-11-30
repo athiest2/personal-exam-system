@@ -11,7 +11,7 @@
 <div id="resumeBox" class="card hide"><div class="row"><div><b>发现未完成的考试</b><div id="resumeInfo" class="sub">已保存答题进度</div></div><div class="row"><button id="resumeExam">继续考试</button><button id="discardResume" class="alt">放弃并删除进度</button></div></div></div>
 <div class="card"><h3>① 导入复习资料</h3><div class="sub">支持 DOCX 和可复制文字的 PDF。选项支持 A. / A、 / (A) / （A），可与题干同行或每项单独换行；答案写“答案：B”，多选写“答案：AB”。扫描版 PDF 暂不支持 OCR，导入后请在题库管理中核对。</div><div class="drop"><input id="file" type="file" accept=".docx,.pdf,.json"></div><div id="importMsg" class="notice hide"></div><div id="qualityReport" class="qitem hide"></div><div class="row" style="margin-top:10px"><button class="alt" id="sample">载入示例题库</button><button class="alt" id="add">手动添加题目</button></div>
 <div class="row" style="margin-top:12px"><label class="sub">恢复完整 JSON 备份：<input id="restoreFile" type="file" accept=".json,application/json"></label></div></div>
-<div class="card"><h3>② 创建模拟考试</h3><div class="two"><div class="field"><label>考试名称</label><input id="examName" value="章节模拟考试"></div><div class="field"><label>考试时长（分钟，0 为不限时）</label><input id="duration" type="number" min="0" value="60"></div><div class="field"><label>抽题数量（0 为全部）</label><input id="amount" type="number" min="0" value="0"></div><div class="field"><label>组卷方式</label><select id="shuffle"><option value="yes">随机抽题并打乱选项</option><option value="no">按题库顺序</option></select></div><div class="field"><label>答题模式</label><select id="mode"><option value="exam">正式考试：交卷后统一看答案</option><option value="practice">练习模式：作答后显示答案</option></select></div><div class="field"><label>题型范围</label><select id="types"><option value="all">全部题型</option><option value="choice">选择题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="subjective">主观题</option></select></div>
+<div class="card"><h3>② 创建模拟考试</h3><div class="two"><div class="field"><label>考试名称</label><input id="examName" value="章节模拟考试"></div><div class="field"><label>考试时长（分钟，0 为不限时）</label><input id="duration" type="number" min="0" value="60"></div><div class="field"><label>抽题数量（0 为全部）</label><input id="amount" type="number" min="0" value="0"></div><div class="field"><label>组卷方式</label><select id="shuffle"><option value="yes">随机抽题（选项固定按 A、B、C、D 排列）</option><option value="no">按题库顺序（选项固定按 A、B、C、D 排列）</option></select></div><div class="field"><label>答题模式</label><select id="mode"><option value="exam">正式考试：交卷后统一看答案</option><option value="practice">练习模式：作答后显示答案</option></select></div><div class="field"><label>题型范围</label><select id="types"><option value="all">全部题型</option><option value="choice">选择题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="subjective">主观题</option></select></div>
 <div class="field"><label>多选题评分</label><select id="multiScore"><option value="strict">全选对才得分</option><option value="partial">按选项正确比例给分（错选倒扣）</option></select></div></div><button id="start">开始考试</button><span class="sub" id="ready" style="margin-left:10px">请先导入或载入示例题库</span></div>
 </section>
 <section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><input class="search" id="search" placeholder="搜索题干或选项"><div id="bankList"></div></section>
@@ -88,6 +88,19 @@ function splitInlineOptions(input){
   }else result.push(value);
  }
  return result;
+}
+function orderedOptions(input){
+ const values=splitInlineOptions(input);
+ return values.map((text,index)=>{
+  const m=text.match(/^\s*([A-HＡ-Ｈ])\s*[.．、:：)）]/);
+  const label=m?String(m[1]).replace(/[Ａ-Ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase():'';
+  return {text,index,label};
+ }).sort((a,b)=>{
+  if(a.label&&b.label)return a.label.charCodeAt(0)-b.label.charCodeAt(0)||a.index-b.index;
+  if(a.label)return -1;
+  if(b.label)return 1;
+  return a.index-b.index;
+ }).map(x=>x.text);
 }
 function renderQuality(issues){
  const box=$('qualityReport');if(!issues||!issues.length){box.classList.add('hide');box.innerHTML='';return}
@@ -261,7 +274,7 @@ function renderBank(){
  $('bankList').innerHTML=data.questions.filter(q=>(q.stem+' '+(q.options||[]).join(' ')).toLowerCase().includes(term)).map(q=>
  '<div class="qitem"><div class="row"><span class="pill">'+typeName(q.type)+'</span><span><button class="alt" data-edit="'+esc(q.id)+'">编辑</button> <button class="alt" data-del="'+esc(q.id)+'">删除</button></span></div>'+
  '<b>'+esc(q.stem)+'</b>'+(q.imageData?'<img class="qimage" src="'+esc(q.imageData)+'" alt="题目图片">':'')+
- '<div class="sub">'+splitInlineOptions(q.options||[]).map(o=>'<div>'+esc(o)+'</div>').join('')+'<br>答案 / 参考答案：'+esc(q.answer||'未填写')+(q.qualityIssues&&q.qualityIssues.length?'<br><span style="color:#b45309">质检：'+esc(q.qualityIssues.join('；'))+'</span>':'')+'</div></div>'
+ '<div class="sub">'+orderedOptions(q.options||[]).map(o=>'<div>'+esc(o)+'</div>').join('')+'<br>答案 / 参考答案：'+esc(q.answer||'未填写')+(q.qualityIssues&&q.qualityIssues.length?'<br><span style="color:#b45309">质检：'+esc(q.qualityIssues.join('；'))+'</span>':'')+'</div></div>'
  ).join('')||'<div class="card muted">暂无题目</div>';
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('确定删除这道题吗？'))return;data.questions=data.questions.filter(x=>x.id!==b.dataset.del);data.wrong=data.wrong.filter(id=>id!==b.dataset.del);delete data.wrongMeta[b.dataset.del];save();renderBank()});
@@ -365,7 +378,7 @@ function start(source,isWrong){
  if(!qs.length){alert('当前条件下没有题目');return}
  const amount=Number($('amount').value)||0;
  qs=JSON.parse(JSON.stringify(qs));
- if($('shuffle').value==='yes')qs=qs.sort(()=>Math.random()-.5).map(q=>({...q,options:(q.options||[]).slice().sort(()=>Math.random()-.5)}));
+ if($('shuffle').value==='yes')qs=qs.sort(()=>Math.random()-.5);
  if(amount>0)qs=qs.slice(0,amount);
  exam={name:isWrong?'错题练习':$('examName').value||'章节模拟考试',questions:qs,answers:{},checked:{},mode:$('mode').value,multiScoreMode:$('multiScore').value,remaining:(Number($('duration').value)||0)*60,duration:Number($('duration').value)||0,startedAt:Date.now()};
  index=0;$('examTitle').textContent=exam.name+(exam.mode==='practice'?' · 练习模式':' · 正式考试');
@@ -423,7 +436,7 @@ function drawQ(){
   renderFeedback(q,gradeQuestion(q,a,exam.multiScoreMode));
  }else{
   const correctKeys=getCorrectKeys(q);
-  $('options').innerHTML=imageHtml+splitInlineOptions(q.options||[]).map(o=>{
+  $('options').innerHTML=imageHtml+orderedOptions(q.options||[]).map(o=>{
    let key=(o.match(/^\s*([A-HＡ-Ｈ])/i)||[])[1]||o;key=normalizeKey(key);
    const selected=q.type==='multi'?(Array.isArray(a)&&a.includes(key)):normalizeKey(a)===key;
    const isCorrect=correctKeys.includes(key),isWrongSelected=locked&&selected&&!isCorrect;
