@@ -110,6 +110,7 @@ function renderGroups(){
 $('createGroup').onclick=()=>{
  const name=$('newGroupName').value.trim();
  if(!name){alert('请先输入科目名称');return}
+ if(name==='all'){alert('该名称为系统保留值，请更换名称');return}
  if(groupNames().includes(name)){alert('该科目已经存在');return}
  data.groups.push(name);$('newGroupName').value='';save();refreshGroupControls();renderGroups();
 };
@@ -475,7 +476,7 @@ function randomizeQuestionOptions(question,random=Math.random){
 }
 function start(source,isWrong){
  const selectedType=$('types').value,selectedGroup=(isWrong?$('wrongGroupFilter').value:$('examGroup').value)||'all';
- let qs=source.filter(q=>(selectedGroup==='all'||(q.group||'未分组')===selectedGroup)&&((selectedType==='all')||(selectedType==='choice'&&['single','multi'].includes(q.type))||(selectedType==='subjective'&&isSubjective(q.type))||q.type===selectedType));
+ let qs=source.filter(q=>(selectedGroup==='all'||(q.group||'未分组')===selectedGroup)&&(isWrong||(selectedType==='all')||(selectedType==='choice'&&['single','multi'].includes(q.type))||(selectedType==='subjective'&&isSubjective(q.type))||q.type===selectedType));
  if(!qs.length){alert('当前条件下没有题目');return}
  const amount=Number($('amount').value)||0;
  qs=JSON.parse(JSON.stringify(qs));
