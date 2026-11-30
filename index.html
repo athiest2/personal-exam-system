@@ -15,7 +15,7 @@
 <div class="field"><label>多选题评分</label><select id="multiScore"><option value="strict">全选对才得分</option><option value="partial">按选项正确比例给分（错选倒扣）</option></select></div></div><button id="start">开始考试</button><span class="sub" id="ready" style="margin-left:10px">请先导入或载入示例题库</span></div>
 </section>
 <section id="groups" class="page hide"><div class="row"><h2>科目分组</h2><span class="pill" id="groupCount">0 个科目</span></div><div class="card"><div class="sub">为不同课程建立独立题库。导入资料时选择科目，组卷和错题复习时可以按科目筛选。旧题库会自动放入“未分组”。</div><div class="row"><input id="newGroupName" class="search" style="flex:1;min-width:180px" placeholder="输入新科目名称，例如：机械制造"><button id="createGroup">创建分组</button></div></div><div id="groupList"></div></section>
-<section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><div class="field"><label>查看科目</label><select id="bankGroupFilter"></select></div><input class="search" id="search" placeholder="搜索题干或选项"><div id="bankList"></div></section>
+<section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><div class="two"><div class="field"><label>查看科目</label><select id="bankGroupFilter"></select></div><div class="field"><label>批量移动到</label><select id="bulkGroup"></select></div></div><div class="row"><input class="search" id="search" placeholder="搜索题干或选项"><button id="bulkMove" class="alt">移动当前筛选题目</button></div><div id="bankList"></div></section>
 <section id="wrong" class="page hide"><h2>错题本</h2><div class="field"><label>复习科目</label><select id="wrongGroupFilter"></select></div><div id="wrongList"></div><button id="retry">用错题生成练习</button></section>
 <section id="history" class="page hide"><h2>考试记录</h2><div id="historyList"></div></section>
 <section id="exam" class="page hide"><div class="card"><div class="row"><b id="examTitle">模拟考试</b><span class="timer" id="clock">不限时</span></div><div id="progress" class="sub"></div><div class="bar"><div id="bar" style="width:0"></div></div></div><div class="card"><div class="row"><span class="pill" id="kind"></span><span class="sub" id="points"></span></div><div class="stem" id="stem"></div><div id="options"></div><div id="feedback" class="notice hide"></div><div class="row"><button class="alt" id="prev">上一题</button><span><button class="alt" id="next">下一题</button> <button id="submit">交卷</button></span></div></div><div class="card"><div class="row"><b>答题卡</b><span class="sub" id="answered"></span></div><div class="nav" id="nav"></div></div></section>
@@ -73,7 +73,7 @@ function refreshGroupControls(){
   el.innerHTML=opts.map(([v,label])=>'<option value="'+esc(v)+'">'+esc(label)+'</option>').join('');
   el.value=opts.some(([v])=>v===old)?old:(includeAll?'all':'未分组');
  };
- set('importGroup',false);set('eGroup',false);set('bankGroupFilter',true,'全部科目');set('examGroup',true,'全部科目');set('wrongGroupFilter',true,'全部科目');
+ set('importGroup',false);set('eGroup',false);set('bulkGroup',false);set('bankGroupFilter',true,'全部科目');set('examGroup',true,'全部科目');set('wrongGroupFilter',true,'全部科目');
 }
 function ensureGroup(name){
  const value=String(name||'').trim()||'未分组';
@@ -341,6 +341,14 @@ function renderBank(){
 $('search').oninput=renderBank;
 $('bankGroupFilter').onchange=renderBank;
 $('wrongGroupFilter').onchange=renderWrong;
+$('bulkMove').onclick=()=>{
+ const group=$('bankGroupFilter').value||'all',target=$('bulkGroup').value||'未分组',term=$('search').value.toLowerCase();
+ const matches=data.questions.filter(q=>(group==='all'||(q.group||'未分组')===group)&&(q.stem+' '+(q.options||[]).join(' ')).toLowerCase().includes(term));
+ if(!matches.length){alert('当前筛选条件下没有题目');return}
+ if(matches.every(q=>(q.group||'未分组')===target)){alert('这些题目已经属于该科目');return}
+ if(!confirm('确定将当前筛选出的 '+matches.length+' 道题全部移动到“'+target+'”吗？'))return;
+ matches.forEach(q=>q.group=target);save();renderBank();
+};
 function markMastered(id){
  const meta=data.wrongMeta[id]||(data.wrongMeta[id]={wrongCount:1,correctStreak:0});
  meta.mastered=true;meta.masteredAt=Date.now();data.wrong=data.wrong.filter(x=>x!==id);save();renderWrong();
