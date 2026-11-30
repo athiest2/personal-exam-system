@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6fa"><title>个人题库考试系统</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--soft:#eff6ff;--green:#15803d;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.alt{background:#e9edf5;color:#344054}button:disabled{opacity:.4;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800}.muted,.sub{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#e9edf5;color:#344054}.tab.on{background:var(--blue);color:white}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}.big{font-size:28px;font-weight:800}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:13px;font-weight:650;color:#475467}.field input,.field select,.field textarea,input.search{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;background:white;color:var(--ink)}textarea{min-height:78px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drop{padding:20px;border:2px dashed #c7d2e2;border-radius:12px;text-align:center;background:#fafcff}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#eef2ff;color:#3730a3;font-size:12px}.qitem{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:white}.option{display:flex;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:white}.option:has(input:checked){border-color:var(--blue);background:var(--soft)}.option.correct{border-color:#16a34a;background:#f0fdf4;color:#166534}.option.correct input{accent-color:#16a34a}.option.incorrect{border-color:#dc2626;background:#fef2f2;color:#991b1b}.option.incorrect input{accent-color:#dc2626}.option input{margin-top:5px}.option:has(input:disabled){cursor:default}.nav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.nav button{padding:7px 0;background:#e9edf5;color:#344054}.nav button.done{background:#dbeafe;color:#1d4ed8}.nav button.cur{outline:2px solid var(--blue)}.hide{display:none!important}.notice{background:#fffbeb;color:#92400e;padding:10px;border-radius:9px;font-size:13px}.ok{background:#ecfdf3;color:#166534}.timer{font-size:20px;font-weight:800;color:#b42318}.bar{height:7px;background:#e9edf5;border-radius:8px;overflow:hidden;margin:10px 0}.bar>div{height:100%;background:var(--blue)}.stem{font-size:18px;font-weight:700;white-space:pre-wrap;margin:15px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0}.qimage{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:12px 0;border:1px solid var(--line);border-radius:10px}.quality-item{padding:6px 0;border-bottom:1px solid var(--line)}.mastered{color:var(--green)}.subjective-answer{min-height:120px}.resume-tag{color:var(--green);font-weight:700}.small-btn{padding:6px 10px;font-size:12px}@media(max-width:650px){.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.nav{grid-template-columns:repeat(6,1fr)}.brand{font-size:19px}}@media(max-width:400px){.grid{grid-template-columns:1fr}}
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--soft:#eff6ff;--green:#15803d;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.alt{background:#e9edf5;color:#344054}button:disabled{opacity:.4;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800}.muted,.sub{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#e9edf5;color:#344054}.tab.on{background:var(--blue);color:white}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}.big{font-size:28px;font-weight:800}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:13px;font-weight:650;color:#475467}.field input,.field select,.field textarea,input.search{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:9px;background:white;color:var(--ink)}textarea{min-height:78px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drop{padding:20px;border:2px dashed #c7d2e2;border-radius:12px;text-align:center;background:#fafcff}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#eef2ff;color:#3730a3;font-size:12px}.qitem{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:white}.option{display:flex;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:white}.option:has(input:checked){border-color:var(--blue);background:var(--soft)}.option.correct{border-color:#16a34a;background:#f0fdf4;color:#166534}.option.correct input{accent-color:#16a34a}.option.incorrect{border-color:#dc2626;background:#fef2f2;color:#991b1b}.option.incorrect input{accent-color:#dc2626}.option input{margin-top:5px}.option:has(input:disabled){cursor:default}.nav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.nav button{padding:7px 0;background:#e9edf5;color:#344054}.nav button.done{background:#dbeafe;color:#1d4ed8}.nav button.cur{outline:2px solid var(--blue)}.hide{display:none!important}.notice{background:#fffbeb;color:#92400e;padding:10px;border-radius:9px;font-size:13px}.ok{background:#ecfdf3;color:#166534}.timer{font-size:20px;font-weight:800;color:#b42318}.bar{height:7px;background:#e9edf5;border-radius:8px;overflow:hidden;margin:10px 0}.bar>div{height:100%;background:var(--blue)}.stem{font-size:18px;font-weight:700;white-space:pre-wrap;margin:15px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0}.qimage{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:12px 0;border:1px solid var(--line);border-radius:10px}.quality-item{padding:6px 0;border-bottom:1px solid var(--line)}.mastered{color:var(--green)}.subjective-answer{min-height:120px}.resume-tag{color:var(--green);font-weight:700}.small-btn{padding:6px 10px;font-size:12px}.danger{background:#dc2626;color:#fff}.danger:disabled{opacity:.4}.select-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0}.select-tools label{display:flex;align-items:center;gap:7px;font-weight:650}.select-tools input{width:18px;height:18px}@media(max-width:650px){.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.nav{grid-template-columns:repeat(6,1fr)}.brand{font-size:19px}}@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="brand">个人题库考试系统</div><div class="sub">电脑 / iPad 通用 · 题库和成绩保存在当前设备</div></div><div class="row"><span class="pill" id="count">题库 0 题</span><button class="alt" id="backup">导出备份</button></div></header>
 <nav class="tabs"><button class="tab on" data-page="home">考试中心</button><button class="tab" data-page="groups">科目分组</button><button class="tab" data-page="bank">题库管理</button><button class="tab" data-page="wrong">错题本</button><button class="tab" data-page="history">考试记录</button></nav>
@@ -15,7 +15,7 @@
 <div class="field"><label>多选题评分</label><select id="multiScore"><option value="strict">全选对才得分</option><option value="partial">按选项正确比例给分（错选倒扣）</option></select></div></div><button id="start">开始考试</button><span class="sub" id="ready" style="margin-left:10px">请先导入或载入示例题库</span></div>
 </section>
 <section id="groups" class="page hide"><div class="row"><h2>科目分组</h2><span class="pill" id="groupCount">0 个科目</span></div><div class="card"><div class="sub">为不同课程建立独立题库。导入资料时选择科目，组卷和错题复习时可以按科目筛选。旧题库会自动放入“未分组”。</div><div class="row"><input id="newGroupName" class="search" style="flex:1;min-width:180px" placeholder="输入新科目名称，例如：机械制造"><button id="createGroup">创建分组</button></div></div><div id="groupList"></div></section>
-<section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><div class="two"><div class="field"><label>查看科目</label><select id="bankGroupFilter"></select></div><div class="field"><label>批量移动到</label><select id="bulkGroup"></select></div></div><div class="row"><input class="search" id="search" placeholder="搜索题干或选项"><button id="bulkMove" class="alt">移动当前筛选题目</button></div><div id="bankList"></div></section>
+<section id="bank" class="page hide"><div class="row"><h2>题库管理</h2><button id="add2">＋ 添加题目</button></div><div class="two"><div class="field"><label>查看科目</label><select id="bankGroupFilter"></select></div><div class="field"><label>批量移动到</label><select id="bulkGroup"></select></div></div><div class="row"><input class="search" id="search" placeholder="搜索题干或选项"><button id="bulkMove" class="alt">移动当前筛选题目</button></div><div class="select-tools"><label><input id="selectAllQuestions" type="checkbox">全选当前筛选结果</label><span class="sub" id="selectionInfo">已选 0 道</span><button id="clearSelected" class="alt small-btn">取消选择</button><button id="bulkDelete" class="danger" disabled>删除已选题目</button></div><div id="bankList"></div></section>
 <section id="wrong" class="page hide"><h2>错题本</h2><div class="field"><label>复习科目</label><select id="wrongGroupFilter"></select></div><div id="wrongList"></div><button id="retry">用错题生成练习</button></section>
 <section id="history" class="page hide"><h2>考试记录</h2><div id="historyList"></div></section>
 <section id="exam" class="page hide"><div class="card"><div class="row"><b id="examTitle">模拟考试</b><span class="timer" id="clock">不限时</span></div><div id="progress" class="sub"></div><div class="bar"><div id="bar" style="width:0"></div></div></div><div class="card"><div class="row"><span class="pill" id="kind"></span><span class="sub" id="points"></span></div><div class="stem" id="stem"></div><div id="options"></div><div id="feedback" class="notice hide"></div><div class="row"><button class="alt" id="prev">上一题</button><span><button class="alt" id="next">下一题</button> <button id="submit">交卷</button></span></div></div><div class="card"><div class="row"><b>答题卡</b><span class="sub" id="answered"></span></div><div class="nav" id="nav"></div></div></section>
@@ -27,6 +27,7 @@
 'use strict';
 const $=id=>document.getElementById(id),KEY='personalExamV1',EXAM_KEY='personalExamV2_active';
 let data={questions:[],wrong:[],wrongMeta:{},history:[]},exam=null,index=0,timer=null,editId=null,currentImageData='',lastIssues=[],lastResult=null,lastTick=Date.now();
+const selectedQuestionIds=new Set();
 function normalizeData(raw){
  raw=raw&&typeof raw==='object'?raw:{};
  const questions=Array.isArray(raw.questions)?raw.questions:[];
@@ -329,18 +330,60 @@ $('saveQ').onclick=()=>{
  if(editId)data.questions=data.questions.map(x=>x.id===editId?q:x);else data.questions.push(q);
  $('editor').classList.add('hide');save();renderBank();
 };
-function renderBank(){
+function getFilteredBankQuestions(){
  const term=$('search').value.toLowerCase(),group=$('bankGroupFilter').value||'all';
- $('bankList').innerHTML=data.questions.filter(q=>(group==='all'||(q.group||'未分组')===group)&&(q.stem+' '+(q.options||[]).join(' ')).toLowerCase().includes(term)).map(q=>
- '<div class="qitem"><div class="row"><span class="pill">'+esc(q.group||'未分组')+' · '+typeName(q.type)+'</span><span><button class="alt" data-edit="'+esc(q.id)+'">编辑</button> <button class="alt" data-del="'+esc(q.id)+'">删除</button></span></div>'+
+ return data.questions.filter(q=>(group==='all'||(q.group||'未分组')===group)&&(q.stem+' '+(q.options||[]).join(' ')).toLowerCase().includes(term));
+}
+function updateSelectionToolbar(visible){
+ const selectedVisible=visible.filter(q=>selectedQuestionIds.has(q.id)).length;
+ const all=visible.length>0&&selectedVisible===visible.length;
+ const selectAll=$('selectAllQuestions');
+ selectAll.checked=all;selectAll.indeterminate=selectedVisible>0&&!all;selectAll.disabled=visible.length===0;
+ $('selectionInfo').textContent='已选 '+selectedQuestionIds.size+' 道（当前显示 '+selectedVisible+' 道）';
+ $('bulkDelete').disabled=selectedQuestionIds.size===0;
+}
+function renderBank(){
+ const visible=getFilteredBankQuestions();
+ $('bankList').innerHTML=visible.map(q=>
+ '<div class="qitem"><div class="row"><label class="select-question"><input type="checkbox" data-select-question="'+esc(q.id)+'" '+(selectedQuestionIds.has(q.id)?'checked':'')+'> 选择本题</label><span class="pill">'+esc(q.group||'未分组')+' · '+typeName(q.type)+'</span><span><button class="alt" data-edit="'+esc(q.id)+'">编辑</button> <button class="alt" data-del="'+esc(q.id)+'">删除</button></span></div>'+
  '<b>'+esc(q.stem)+'</b>'+(q.imageData?'<img class="qimage" src="'+esc(q.imageData)+'" alt="题目图片">':'')+
  '<div class="sub">'+orderedOptions(q.options||[]).map(o=>'<div>'+esc(o)+'</div>').join('')+'<br>答案 / 参考答案：'+esc(q.answer||'未填写')+(q.qualityIssues&&q.qualityIssues.length?'<br><span style="color:#b45309">质检：'+esc(q.qualityIssues.join('；'))+'</span>':'')+'</div></div>'
  ).join('')||'<div class="card muted">暂无题目</div>';
+ updateSelectionToolbar(visible);
+ document.querySelectorAll('[data-select-question]').forEach(box=>box.onchange=()=>{
+  if(box.checked)selectedQuestionIds.add(box.dataset.selectQuestion);else selectedQuestionIds.delete(box.dataset.selectQuestion);
+  updateSelectionToolbar(getFilteredBankQuestions());
+ });
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('确定删除这道题吗？'))return;data.questions=data.questions.filter(x=>x.id!==b.dataset.del);data.wrong=data.wrong.filter(id=>id!==b.dataset.del);delete data.wrongMeta[b.dataset.del];save();renderBank()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+  if(!confirm('确定删除这道题吗？'))return;
+  const id=b.dataset.del;data.questions=data.questions.filter(x=>x.id!==id);data.wrong=data.wrong.filter(x=>x!==id);delete data.wrongMeta[id];selectedQuestionIds.delete(id);save();renderBank();
+ });
 }
-$('search').oninput=renderBank;
-$('bankGroupFilter').onchange=renderBank;
+$('search').oninput=()=>{selectedQuestionIds.clear();renderBank()};
+$('bankGroupFilter').onchange=()=>{selectedQuestionIds.clear();renderBank()};
+$('selectAllQuestions').onchange=()=>{
+ const visible=getFilteredBankQuestions();
+ if($('selectAllQuestions').checked)visible.forEach(q=>selectedQuestionIds.add(q.id));
+ else visible.forEach(q=>selectedQuestionIds.delete(q.id));
+ renderBank();
+};
+$('clearSelected').onclick=()=>{selectedQuestionIds.clear();renderBank()};
+$('bulkDelete').onclick=()=>{
+ const ids=[...selectedQuestionIds].filter(id=>data.questions.some(q=>q.id===id));
+ if(!ids.length){alert('请先选择要删除的题目');return}
+ const visible=getFilteredBankQuestions().filter(q=>ids.includes(q.id)).length;
+ const hidden=ids.length-visible;
+ const message='确定永久删除已选中的 '+ids.length+' 道题吗？'+(hidden?'其中 '+hidden+' 道来自之前筛选的题目。':'')+'\n删除后将同时从错题本移除，且无法通过普通撤销恢复。建议先导出备份。';
+ if(!confirm(message))return;
+ const remove=new Set(ids);
+ data.questions=data.questions.filter(q=>!remove.has(q.id));
+ data.wrong=data.wrong.filter(id=>!remove.has(id));
+ ids.forEach(id=>delete data.wrongMeta[id]);
+ selectedQuestionIds.clear();save();renderBank();
+ alert('已删除 '+ids.length+' 道题。');
+};
+$('bankGroupFilter').onchange=()=>{selectedQuestionIds.clear();renderBank()};
 $('wrongGroupFilter').onchange=renderWrong;
 $('bulkMove').onclick=()=>{
  const group=$('bankGroupFilter').value||'all',target=$('bulkGroup').value||'未分组',term=$('search').value.toLowerCase();
