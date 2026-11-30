@@ -43,10 +43,12 @@ function finish(){
  if(!q||!q.stem.trim())return;
  q.stem=q.stem.trim().replace(/\s+$/,'');
  q.options=q.options.filter(Boolean);
+ const ans=String(q.answer||'').replace(/[。；;，,、\s]/g,'').toUpperCase();
+ if(!q.type&&/^(对|错|正确|错误|√|×|是|否|T|F|TRUE|FALSE)$/.test(ans))q.type='judge';
+ if(!q.type&&q.options.length>1&&ans.length>1)q.type='multi';
  if(!q.type)q.type=q.options.length?'single':'blank';
  if(q.type==='judge'&&!q.options.length)q.options=['A. 对','B. 错'];
- if(!q.type&&/^(对|错|正确|错误|√|×|是|否)$/.test(q.answer))q.type='judge';
- if(q.answer){let ans=q.answer.replace(/[。；;，,、\s]/g,'').toUpperCase();if(!q.type&&q.options.length>1&&ans.length>1)q.type='multi';out.push({...q,id:uid(),points:2})}
+ if(q.answer)out.push({...q,id:uid(),points:2})
 }
 function begin(line,rest){
  finish();q={stem:'',options:[],answer:'',explain:'',type:''};currentOption=-1;
