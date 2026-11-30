@@ -105,7 +105,9 @@ function auditQuestions(questions){
    const opts=splitInlineOptions(q.options||[]);
    const labels=opts.map(x=>(x.match(/^\s*([A-H])/i)||[])[1]?.toUpperCase()).filter(Boolean);
    if(opts.length<2)add('选项缺失或不足两个');
+   if(labels.length>0&&labels[0]!=='A')add('选项没有从 A 开始，可能存在前置选项漏识别（'+labels.join('、')+'）');
    if(labels.length>1){for(let k=1;k<labels.length;k++){if(labels[k].charCodeAt(0)!==labels[k-1].charCodeAt(0)+1){add('选项字母不连续，可能存在选项漏识别（'+labels.join('、')+'）');break}}}
+   const expected=getCorrectKeys(q);if(expected.length&&expected.some(k=>!labels.includes(k)))add('答案字母与当前识别到的选项不匹配，请核对标准答案');
   }
   if(!String(q.answer||'').trim())add(isSubjective(q.type)?'参考答案缺失（主观题可后补）':'标准答案缺失');
   if(q.type==='image'&&!q.imageData&&!(q.qualityIssues||[]).some(x=>x.includes('图片')))add('图片题没有附带图片，请编辑题目补充图片');
