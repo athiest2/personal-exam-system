@@ -31,56 +31,79 @@ function renderStats(){$('count').textContent='题库 '+data.questions.length+' 
 function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hide'));$(id).classList.remove('hide');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.page===id));if(id==='bank')renderBank();if(id==='wrong')renderWrong();if(id==='history')renderHistory()}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
 function parseText(text){
-const lines=String(text||'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n').map(s=>s.replace(/[ \t]+/g,' ').trim()).filter(Boolean);
-const out=[];let q=null,currentOption=-1;
-const qStart=/^(?:第\s*)?(\d{1,4})\s*[.、．)）:：]\s*(.*)$/;
-const qParen=/^[（(]\s*(\d{1,4})\s*[）)]\s*(.*)$/;
-const answerRe=/(?:参考答案|正确答案|答案|答)\s*[:：]\s*(.+)$/i;
-const explainRe=/(?:解析|解答|分析)\s*[:：]\s*(.*)$/i;
-const typeMap={'单选':'single','单选题':'single','多选':'multi','多选题':'multi','判断':'judge','判断题':'judge','填空':'blank','填空题':'blank'};
-function normalizeLetter(ch){return ch&&/[Ａ-Ｈａ-ｈ]/.test(ch)?String.fromCharCode(ch.charCodeAt(0)-65248):String(ch||'').toUpperCase()}
-function finish(){
- if(!q||!q.stem.trim())return;
- q.stem=q.stem.trim().replace(/\s+$/,'');
- q.options=q.options.filter(Boolean);
- const ans=String(q.answer||'').replace(/[。；;，,、\s]/g,'').toUpperCase();
- if(!q.type&&/^(对|错|正确|错误|√|×|是|否|T|F|TRUE|FALSE)$/.test(ans))q.type='judge';
- if(!q.type&&q.options.length>1&&ans.length>1)q.type='multi';
- if(!q.type)q.type=q.options.length?'single':'blank';
- if(q.type==='judge'&&!q.options.length)q.options=['A. 对','B. 错'];
- if(q.answer)out.push({...q,id:uid(),points:2})
-}
-function begin(line,rest){
- finish();q={stem:'',options:[],answer:'',explain:'',type:''};currentOption=-1;
- let tag=String(line+' '+rest).match(/[【\[(（]\s*(单选题?|多选题?|判断题?|填空题?)\s*[】\])）]/);
- if(tag)q.type=typeMap[tag[1]];
- rest=String(rest||'').replace(/[【\[(（]\s*(?:单选题?|多选题?|判断题?|填空题?)\s*[】\])）]/g,'').trim();
- processContent(rest);
-}
-function optionMarkers(s){
- const re=/[（(]\s*([A-HＡ-Ｈａ-ｈ])\s*[）)]|([A-HＡ-Ｈａ-ｈ])\s*[.、．:：)）]\s*/g;
- const found=[];let m;
- while((m=re.exec(s))){
-  const label=normalizeLetter(m[1]||m[2]);const before=s[m.index-1]||'';
-  if(/[A-Za-z0-9_]/.test(before))continue;
-  found.push({index:m.index,end:re.lastIndex,label});
+ const rawLines=String(text||'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n');
+ const lines=rawLines.map(x=>x.replace(/[ \t]+/g,' ').trim()).filter(Boolean);
+ const out=[];let q=null,section='other',currentOption=-1;
+ const sectionMap={'判断题':'judge','单项选择题':'single','单选题':'single','多项选择题':'multi','多选题':'multi','填空题':'blank'};
+ const qStart=/^(?:第\s*)?(\d{1,4})\s*[.、．)）:：]\s*(.*)$/;
+ const qParen=/^[（(]\s*(\d{1,4})\s*[）)]\s*(.*)$/;
+ const answerRe=/^(?:参考答案|正确答案|答案|答)\s*[:：]?\s*(.*)$/i;
+ const explainRe=/^(?:解析|解答|分析)\s*[:：]\s*(.*)$/i;
+ function letter(s){return String(s||'').replace(/[Ａ-Ｈａ-ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase()}
+ function normalizeAnswer(raw,type,hasOptions){
+  let v=String(raw||'').trim();
+  if(type==='judge'){
+   const m=v.match(/^(√|×|X|x|对|错|正确|错误|T|F|TRUE|FALSE)/i);
+   return m?m[1]:v;
+  }
+  if(hasOptions){
+   const direct=v.match(/^\s*([A-HＡ-Ｈ]{1,8})\s*$/i);
+   if(direct)return letter(direct[1]);
+   const re=/(?:^|[\s;；,，、])([A-HＡ-Ｈ])(?=\s*[.、．:：)）]|\s|$)/g;
+   let m,found=[];
+   while((m=re.exec(v)))found.push(letter(m[1]));
+   if(found.length)return found.join('');
+   const first=v.match(/^\s*([A-HＡ-Ｈ])\s*[.、．:：)）]/);
+   if(first)return letter(first[1]);
+  }
+  return v;
  }
- return found;
-}
-function processContent(raw){
- if(!q||!raw)return;
- let s=String(raw).trim();if(!s)return;
- const ex=s.match(explainRe);
- if(ex){let before=s.slice(0,ex.index).trim();if(before)processContent(before);q.explain+=(q.explain?'\n':'')+ex[1].trim();return}
- const an=s.match(answerRe);
- if(an){let before=s.slice(0,an.index).trim();if(before)processContent(before);q.answer=an[1].trim().replace(/[。；;]$/,'').replace(/^[【\[(（]|[】\])）]$/g,'');return}
- const marks=optionMarkers(s);
- // A/B/C/D can appear inline after the stem, or on individual paragraphs.
- const treatAsOptions=marks.length>=2||(marks.length===1&&(marks[0].index===0||q.options.length>0||/^[（(]?[A-HＡ-Ｈａ-ｈ]/.test(s)));
- if(treatAsOptions){
-  if(marks.length){
-   if(q.options.length===0&&marks[0].index>0)q.stem+=(q.stem?'\n':'')+s.slice(0,marks[0].index).trim();
-   else if(q.options.length===0&&marks[0].index===0&&q.stem===''){/* option begins at start */}
+ function finish(){
+  if(!q)return;
+  q.stem=q.stem.trim();
+  q.options=q.options.filter(Boolean);
+  if(q.include){
+   if(q.type==='judge'&&!q.options.length)q.options=['A. 对','B. 错'];
+   if(q.type==='single'&&q.options.length===0)q.include=false;
+   if(q.type==='multi'&&q.options.length===0)q.include=false;
+   if(q.answer){
+    q.answer=normalizeAnswer(q.answer,q.type,q.options.length>0);
+    if(q.type==='single'&&q.answer.length>1)q.type='multi';
+    out.push({...q,id:uid(),points:2});
+   }
+  }
+  q=null;currentOption=-1;
+ }
+ function begin(line,rest){
+  finish();
+  q={stem:'',options:[],answer:'',explain:'',type:section,include:['judge','single','multi','blank'].includes(section)};
+  let tag=String(line+' '+rest).match(/[【\[(（]\s*(单选题?|多选题?|判断题?|填空题?)\s*[】\])）]/);
+  if(tag){let v=tag[1];q.type=/多选/.test(v)?'multi':/单选/.test(v)?'single':/判断/.test(v)?'judge':'blank';q.include=true}
+  processContent(String(rest||'').replace(/[【\[(（]\s*(?:单选题?|多选题?|判断题?|填空题?)\s*[】\])）]/g,'').trim());
+ }
+ function optionMarkers(s){
+  const re=/(?:[（(]\s*([A-HＡ-Ｈａ-ｈ])\s*[）)])|([A-HＡ-Ｈａ-ｈ])\s*[.、．:：)）]\s*/g;
+  const found=[];let m;
+  while((m=re.exec(s))){
+   const label=letter(m[1]||m[2]),before=s[m.index-1]||'';
+   if(/[A-Za-z0-9_]/.test(before))continue;
+   found.push({index:m.index,end:re.lastIndex,label});
+  }
+  return found;
+ }
+ function processContent(raw){
+  if(!q||!raw)return;
+  let s=String(raw).trim();if(!s)return;
+  const an=s.match(answerRe);
+  if(an){q.answer=an[1].trim().replace(/[。；;]$/,'');currentOption=-1;return}
+  const ex=s.match(explainRe);
+  if(ex){q.explain+=(q.explain?'\n':'')+ex[1].trim();return}
+  const marks=optionMarkers(s);
+  const treat=marks.length>=2||(marks.length===1&&(marks[0].index===0||q.options.length>0));
+  if(treat){
+   q.include=true;
+   if(q.type==='other')q.type='single';
+   if(q.type==='blank'&&q.options.length===0)q.type='single';
    for(let i=0;i<marks.length;i++){
     const m=marks[i],end=i+1<marks.length?marks[i+1].index:s.length;
     const value=s.slice(m.end,end).trim();
@@ -88,17 +111,22 @@ function processContent(raw){
    }
    return;
   }
+  if(q.options.length&&currentOption>=0){q.options[currentOption]+=' '+s;return}
+  if(section==='judge'&&q.type==='judge')q.stem+=(q.stem?'\n':'')+s;
+  else q.stem+=(q.stem?'\n':'')+s;
  }
- if(q.options.length&&currentOption>=0){q.options[currentOption]+=' '+s;return}
- q.stem+=(q.stem?'\n':'')+s;
-}
-for(const line of lines){
- let m=line.match(qStart)||line.match(qParen);
- if(m){begin(line,m[2]);continue}
- if(!q)continue;
- processContent(line);
-}
-finish();return out
+ for(const line of lines){
+  if(Object.prototype.hasOwnProperty.call(sectionMap,line)){
+   finish();section=sectionMap[line];continue;
+  }
+  if(/^(名词解释|简答题|图形分析题|改图题|工艺设计题|计算题|读图题|综合题|论述题)$/.test(line)){
+   finish();section='other';continue;
+  }
+  const m=line.match(qStart)||line.match(qParen);
+  if(m){begin(line,m[2]);continue}
+  if(q)processContent(line);
+ }
+ finish();return out;
 }
 async function extract(file){let ext=file.name.toLowerCase().split('.').pop();if(ext==='json'){let b=JSON.parse(await file.text());return b.questions||[]}if(ext==='docx'){if(!window.mammoth)throw Error('Word 解析组件未加载，请刷新页面并检查网络');return (await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value}if(ext==='pdf'){if(!window.pdfjsLib)throw Error('PDF 解析组件未加载，请刷新页面并检查网络');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let p=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,s='';for(let i=1;i<=p.numPages;i++){let c=await (await p.getPage(i)).getTextContent();s+=c.items.map(x=>x.str).join('\n')+'\n'}return s}throw Error('仅支持 DOCX、PDF 或本系统 JSON 备份')}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;let m=$('importMsg');m.classList.remove('hide');m.textContent='正在读取…';try{let result=await extract(f);if(Array.isArray(result)){data.questions.push(...result)}else{let qs=parseText(result);if(!qs.length)throw Error('没有识别到标准题目。请检查格式：每题以“1.”开头，答案行写“答案：B”');data.questions.push(...qs)}save();m.className='notice ok';m.textContent='导入完成。当前题库 '+data.questions.length+' 题。请到“题库管理”逐题检查题干、选项和答案。'}catch(err){m.textContent='导入失败：'+err.message}e.target.value=''};
