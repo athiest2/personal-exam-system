@@ -99,7 +99,7 @@ function renderQuality(issues){
 function auditQuestions(questions){
  const issues=[];
  questions.forEach((q,i)=>{
-  const add=issue=>issues.push({number:i+1,stem:q.stem,issue});
+  const add=issue=>{q.qualityIssues=q.qualityIssues||[];if(!q.qualityIssues.includes(issue))q.qualityIssues.push(issue);issues.push({number:i+1,stem:q.stem,issue})};
   if(!String(q.stem||'').trim())add('题干为空');
   if(['single','multi'].includes(q.type)){
    const opts=splitInlineOptions(q.options||[]);
@@ -108,8 +108,8 @@ function auditQuestions(questions){
    if(labels.length>1){for(let k=1;k<labels.length;k++){if(labels[k].charCodeAt(0)!==labels[k-1].charCodeAt(0)+1){add('选项字母不连续，可能存在选项漏识别（'+labels.join('、')+'）');break}}}
   }
   if(!String(q.answer||'').trim())add(isSubjective(q.type)?'参考答案缺失（主观题可后补）':'标准答案缺失');
-  if(q.type==='image'&&!q.imageData)add('图片题没有附带图片，请编辑题目补充图片');
-  if(q.qualityIssues&&q.qualityIssues.length)q.qualityIssues.forEach(x=>issues.push({number:i+1,stem:q.stem,issue:x}));
+  if(q.type==='image'&&!q.imageData&&!(q.qualityIssues||[]).some(x=>x.includes('图片')))add('图片题没有附带图片，请编辑题目补充图片');
+  if(q.qualityIssues&&q.qualityIssues.length)q.qualityIssues.forEach(x=>{if(!issues.some(it=>it.stem===q.stem&&it.issue===x))issues.push({number:i+1,stem:q.stem,issue:x})});
  });
  return issues;
 }
@@ -198,7 +198,7 @@ $('file').onchange=async e=>{
   else if(result&&Array.isArray(result.questions)){qs=result.questions;lastIssues=auditQuestions(qs)}
   else throw Error('JSON 文件不是题库文件。完整备份请使用“恢复完整 JSON 备份”。');
   if(!qs.length&&lastIssues.length===0)throw Error('没有识别到题目。');
-  const issueMap=new Map();lastIssues.concat(auditQuestions(qs)).forEach(it=>issueMap.set((it.number||'')+'|'+(it.stem||'')+'|'+it.issue,it));const issues=[...issueMap.values()];lastIssues=issues;
+  const issueMap=new Map();lastIssues.concat(auditQuestions(qs)).forEach(it=>issueMap.set((it.stem||'')+'|'+it.issue,it));const issues=[...issueMap.values()];lastIssues=issues;
   data.questions.push(...qs);save();
   m.className='notice '+(issues.length?'':'ok');
   const byType=['single','multi','judge','blank','definition','short','calculation','image'].map(t=>typeName(t)+' '+qs.filter(q=>q.type===t).length+' 道').join('，');
