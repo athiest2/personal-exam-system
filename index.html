@@ -114,6 +114,7 @@ $('createGroup').onclick=()=>{
  data.groups.push(name);$('newGroupName').value='';save();refreshGroupControls();renderGroups();
 };
 function renderStats(){
+ refreshGroupControls();
  $('count').textContent='题库 '+data.questions.length+' 题';$('total').textContent=data.questions.length;
  $('wrongN').textContent=data.wrong.filter(id=>!data.wrongMeta[id]?.mastered).length;
  $('historyN').textContent=data.history.length;
@@ -262,11 +263,13 @@ function restorePayload(payload,quiet){
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;lastIssues=[];const m=$('importMsg');m.classList.remove('hide');m.textContent='正在读取并检查题目…';
  try{
+  const targetGroup=$('importGroup').value||'未分组';
   const result=await extract(file);let qs=[];
   if(typeof result==='string'){qs=parseText(result);lastIssues=qs.issues||[]}
   else if(Array.isArray(result)){qs=result;lastIssues=auditQuestions(qs)}
   else if(result&&Array.isArray(result.questions)){qs=result.questions;lastIssues=auditQuestions(qs)}
   else throw Error('JSON 文件不是题库文件。完整备份请使用“恢复完整 JSON 备份”。');
+  qs.forEach(q=>{q.group=ensureGroup(q.group||targetGroup)});
   if(!qs.length&&lastIssues.length===0)throw Error('没有识别到题目。');
   const issueMap=new Map();lastIssues.concat(auditQuestions(qs)).forEach(it=>issueMap.set((it.stem||'')+'|'+it.issue,it));const issues=[...issueMap.values()];lastIssues=issues;
   data.questions.push(...qs);save();
@@ -284,11 +287,11 @@ $('restoreFile').onchange=async e=>{
 };
 $('sample').onclick=()=>{
  data.questions.push(
- {id:uid(),type:'single',stem:'平面机构中，两个构件通过点或线接触形成的运动副称为？',options:['A. 低副','B. 高副','C. 移动副','D. 转动副'],answer:'B',explain:'高副为点或线接触。',points:2},
- {id:uid(),type:'judge',stem:'平面低副的接触形式是面接触。',options:['A. 对','B. 错'],answer:'A',explain:'低副是面接触。',points:2},
- {id:uid(),type:'multi',stem:'下列哪些属于常见平面低副？',options:['A. 转动副','B. 移动副','C. 螺旋副','D. 齿轮副'],answer:'AB',explain:'转动副、移动副属于平面低副。',points:3},
- {id:uid(),type:'blank',stem:'机构的自由度数通常用字母____表示。',options:[],answer:'F',explain:'机构自由度通常记为 F。',points:2},
- {id:uid(),type:'short',stem:'简述铸钢件热处理的目的。',options:[],answer:'细化晶粒、改善组织和塑韧性，并减小残余应力。',explain:'主观题示例，可在交卷后自评分。',points:5}
+ {id:uid(),group:$('importGroup').value||'未分组',type:'single',stem:'平面机构中，两个构件通过点或线接触形成的运动副称为？',options:['A. 低副','B. 高副','C. 移动副','D. 转动副'],answer:'B',explain:'高副为点或线接触。',points:2},
+ {id:uid(),group:$('importGroup').value||'未分组',type:'judge',stem:'平面低副的接触形式是面接触。',options:['A. 对','B. 错'],answer:'A',explain:'低副是面接触。',points:2},
+ {id:uid(),group:$('importGroup').value||'未分组',type:'multi',stem:'下列哪些属于常见平面低副？',options:['A. 转动副','B. 移动副','C. 螺旋副','D. 齿轮副'],answer:'AB',explain:'转动副、移动副属于平面低副。',points:3},
+ {id:uid(),group:$('importGroup').value||'未分组',type:'blank',stem:'机构的自由度数通常用字母____表示。',options:[],answer:'F',explain:'机构自由度通常记为 F。',points:2},
+ {id:uid(),group:$('importGroup').value||'未分组',type:'short',stem:'简述铸钢件热处理的目的。',options:[],answer:'细化晶粒、改善组织和塑韧性，并减小残余应力。',explain:'主观题示例，可在交卷后自评分。',points:5}
  );save();alert('已添加示例题目。');
 };
 function resizeImage(file){
@@ -303,7 +306,8 @@ function resizeImage(file){
 }
 function openEditor(id){
  editId=id||null;const q=data.questions.find(x=>x.id===id)||{};
- $('editTitle').textContent=id?'编辑题目':'添加题目';$('eType').value=q.type||'single';$('eStem').value=q.stem||'';
+ refreshGroupControls();ensureGroup(q.group||$('importGroup').value||'未分组');
+ $('editTitle').textContent=id?'编辑题目':'添加题目';$('eGroup').value=q.group||$('importGroup').value||'未分组';$('eType').value=q.type||'single';$('eStem').value=q.stem||'';
  $('eOptions').value=(q.options||[]).join('\n');$('eAnswer').value=q.answer||'';$('eExplain').value=q.explain||'';
  $('ePoints').value=q.points??2;currentImageData=q.imageData||'';$('eImage').value='';
  $('imagePreview').innerHTML=currentImageData?'<img class="qimage" src="'+esc(currentImageData)+'" alt="题目图片">':'';
@@ -317,7 +321,7 @@ $('eImage').onchange=async e=>{
 $('add').onclick=$('add2').onclick=()=>openEditor();
 $('cancelQ').onclick=()=>{$('editor').classList.add('hide');currentImageData=''};
 $('saveQ').onclick=()=>{
- const q={id:editId||uid(),type:$('eType').value,stem:$('eStem').value.trim(),options:$('eOptions').value.split('\n').map(x=>x.trim()).filter(Boolean),
+ const q={id:editId||uid(),group:ensureGroup($('eGroup').value),type:$('eType').value,stem:$('eStem').value.trim(),options:$('eOptions').value.split('\n').map(x=>x.trim()).filter(Boolean),
  answer:$('eAnswer').value.trim(),explain:$('eExplain').value.trim(),points:Math.max(0,Number($('ePoints').value)||0),imageData:currentImageData,qualityIssues:[]};
  if(!q.stem){alert('题干不能为空');return}
  if(['single','multi'].includes(q.type)&&splitInlineOptions(q.options).length<2){if(!confirm('该选择题识别到的选项少于两个，仍然保存吗？'))return}
@@ -325,9 +329,9 @@ $('saveQ').onclick=()=>{
  $('editor').classList.add('hide');save();renderBank();
 };
 function renderBank(){
- const term=$('search').value.toLowerCase();
- $('bankList').innerHTML=data.questions.filter(q=>(q.stem+' '+(q.options||[]).join(' ')).toLowerCase().includes(term)).map(q=>
- '<div class="qitem"><div class="row"><span class="pill">'+typeName(q.type)+'</span><span><button class="alt" data-edit="'+esc(q.id)+'">编辑</button> <button class="alt" data-del="'+esc(q.id)+'">删除</button></span></div>'+
+ const term=$('search').value.toLowerCase(),group=$('bankGroupFilter').value||'all';
+ $('bankList').innerHTML=data.questions.filter(q=>(group==='all'||(q.group||'未分组')===group)&&(q.stem+' '+(q.options||[]).join(' ')).toLowerCase().includes(term)).map(q=>
+ '<div class="qitem"><div class="row"><span class="pill">'+esc(q.group||'未分组')+' · '+typeName(q.type)+'</span><span><button class="alt" data-edit="'+esc(q.id)+'">编辑</button> <button class="alt" data-del="'+esc(q.id)+'">删除</button></span></div>'+
  '<b>'+esc(q.stem)+'</b>'+(q.imageData?'<img class="qimage" src="'+esc(q.imageData)+'" alt="题目图片">':'')+
  '<div class="sub">'+orderedOptions(q.options||[]).map(o=>'<div>'+esc(o)+'</div>').join('')+'<br>答案 / 参考答案：'+esc(q.answer||'未填写')+(q.qualityIssues&&q.qualityIssues.length?'<br><span style="color:#b45309">质检：'+esc(q.qualityIssues.join('；'))+'</span>':'')+'</div></div>'
  ).join('')||'<div class="card muted">暂无题目</div>';
@@ -335,20 +339,24 @@ function renderBank(){
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('确定删除这道题吗？'))return;data.questions=data.questions.filter(x=>x.id!==b.dataset.del);data.wrong=data.wrong.filter(id=>id!==b.dataset.del);delete data.wrongMeta[b.dataset.del];save();renderBank()});
 }
 $('search').oninput=renderBank;
+$('bankGroupFilter').onchange=renderBank;
+$('wrongGroupFilter').onchange=renderWrong;
 function markMastered(id){
  const meta=data.wrongMeta[id]||(data.wrongMeta[id]={wrongCount:1,correctStreak:0});
  meta.mastered=true;meta.masteredAt=Date.now();data.wrong=data.wrong.filter(x=>x!==id);save();renderWrong();
 }
 function renderWrong(){
- const pending=data.wrong.filter(id=>data.questions.some(q=>q.id===id)&&!data.wrongMeta[id]?.mastered);
- const mastered=Object.entries(data.wrongMeta).filter(([id,m])=>m.mastered&&data.questions.some(q=>q.id===id));
- const list=pending.map(id=>{const q=data.questions.find(x=>x.id===id);const m=data.wrongMeta[id]||{};return '<div class="qitem"><div class="row"><span class="pill">'+typeName(q.type)+'</span><button class="alt small-btn" data-master="'+esc(id)+'">标记已掌握</button></div><b>'+esc(q.stem)+'</b><div class="sub">正确答案：'+esc(q.answer||'待补充')+' · 错误次数：'+(m.wrongCount||1)+' · 连续答对：'+(m.correctStreak||0)+'/2</div></div>'}).join('');
+ const selectedGroup=$('wrongGroupFilter').value||'all';
+ const inGroup=id=>{const q=data.questions.find(x=>x.id===id);return q&&(selectedGroup==='all'||(q.group||'未分组')===selectedGroup)};
+ const pending=data.wrong.filter(id=>inGroup(id)&&!data.wrongMeta[id]?.mastered);
+ const mastered=Object.entries(data.wrongMeta).filter(([id,m])=>m.mastered&&inGroup(id));
+ const list=pending.map(id=>{const q=data.questions.find(x=>x.id===id);const m=data.wrongMeta[id]||{};return '<div class="qitem"><div class="row"><span class="pill">'+esc(q.group||'未分组')+' · '+typeName(q.type)+'</span><button class="alt small-btn" data-master="'+esc(id)+'">标记已掌握</button></div><b>'+esc(q.stem)+'</b><div class="sub">正确答案：'+esc(q.answer||'待补充')+' · 错误次数：'+(m.wrongCount||1)+' · 连续答对：'+(m.correctStreak||0)+'/2</div></div>'}).join('');
  const done=mastered.map(([id,m])=>{const q=data.questions.find(x=>x.id===id);return '<div class="qitem"><span class="mastered">✓ 已掌握</span> '+esc(q.stem)+'</div>'}).join('');
  $('wrongList').innerHTML='<div class="sub">待复习 '+pending.length+' 道 · 已掌握 '+mastered.length+' 道</div>'+(list||'<p class="muted">暂无待复习错题</p>')+(done?'<h3>已掌握题目</h3>'+done:'');
  document.querySelectorAll('[data-master]').forEach(b=>b.onclick=()=>markMastered(b.dataset.master));
 }
 function renderHistory(){
- $('historyList').innerHTML=data.history.slice().reverse().map(h=>'<div class="qitem"><b>'+esc(h.name||'模拟考试')+'</b><div class="sub">'+esc(h.date||'')+' · '+(h.score??0)+'/'+(h.total??0)+' 分 · '+(h.pendingReview?'待自评 '+h.pendingReview+' 题':'已完成评分')+'</div></div>').join('')||'<p class="muted">暂无考试记录</p>';
+ $('historyList').innerHTML=data.history.slice().reverse().map(h=>'<div class="qitem"><b>'+esc(h.name||'模拟考试')+'</b><div class="sub">科目：'+esc(h.group&&h.group!=='all'?h.group:'全部科目')+' · '+esc(h.date||'')+' · '+(h.score??0)+'/'+(h.total??0)+' 分 · '+(h.pendingReview?'待自评 '+h.pendingReview+' 题':'已完成评分')+'</div></div>').join('')||'<p class="muted">暂无考试记录</p>';
 }
 function normalizeKey(s){return String(s||'').replace(/[Ａ-Ｈａ-ｈ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase()}
 function isTrueAnswer(raw){return ['√','对','正确','是','T','TRUE','Y','YES'].includes(String(raw||'').trim().toUpperCase())}
@@ -458,14 +466,14 @@ function randomizeQuestionOptions(question,random=Math.random){
  return q;
 }
 function start(source,isWrong){
- const selectedType=$('types').value;
- let qs=source.filter(q=>isWrong||(selectedType==='all')||(selectedType==='choice'&&['single','multi'].includes(q.type))||(selectedType==='subjective'&&isSubjective(q.type))||q.type===selectedType);
+ const selectedType=$('types').value,selectedGroup=(isWrong?$('wrongGroupFilter').value:$('examGroup').value)||'all';
+ let qs=source.filter(q=>(selectedGroup==='all'||(q.group||'未分组')===selectedGroup)&&((selectedType==='all')||(selectedType==='choice'&&['single','multi'].includes(q.type))||(selectedType==='subjective'&&isSubjective(q.type))||q.type===selectedType));
  if(!qs.length){alert('当前条件下没有题目');return}
  const amount=Number($('amount').value)||0;
  qs=JSON.parse(JSON.stringify(qs));
  if($('shuffle').value==='yes')qs=shuffleArray(qs).map(q=>randomizeQuestionOptions(q));
  if(amount>0)qs=qs.slice(0,amount);
- exam={name:isWrong?'错题练习':$('examName').value||'章节模拟考试',questions:qs,answers:{},checked:{},mode:$('mode').value,multiScoreMode:$('multiScore').value,remaining:(Number($('duration').value)||0)*60,duration:Number($('duration').value)||0,startedAt:Date.now()};
+ exam={name:isWrong?'错题练习':$('examName').value||'章节模拟考试',group:selectedGroup,questions:qs,answers:{},checked:{},mode:$('mode').value,multiScoreMode:$('multiScore').value,remaining:(Number($('duration').value)||0)*60,duration:Number($('duration').value)||0,startedAt:Date.now()};
  index=0;$('examTitle').textContent=exam.name+(exam.mode==='practice'?' · 练习模式':' · 正式考试');
  page('exam');drawQ();persistExam();startTimer();
 }
@@ -590,7 +598,7 @@ function finish(auto){
   if(g.auto){baseScore+=g.score;autoCount++;updateWrongStatus(q,g)}
   else subjectiveIds.push(q.id);
  });
- const rec={id:uid(),name:completed.name,score:baseScore,baseScore,total,rate:0,date:new Date().toLocaleString(),manualScores:{},subjectiveIds,pendingReview:subjectiveIds.length,multiScoreMode:completed.multiScoreMode};
+ const rec={id:uid(),name:completed.name,group:completed.group||'all',score:baseScore,baseScore,total,rate:0,date:new Date().toLocaleString(),manualScores:{},subjectiveIds,pendingReview:subjectiveIds.length,multiScoreMode:completed.multiScoreMode};
  updateResultScore(rec);data.history.push(rec);exam=null;persistExam();save();
  renderResult(rec,completed.questions,completed.answers);page('result');
  if(auto)alert('考试时间到，系统已自动交卷。');
