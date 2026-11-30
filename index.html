@@ -190,7 +190,7 @@ function restorePayload(payload,quiet){
  if(!quiet)alert('备份恢复成功：'+data.questions.length+' 道题、'+data.wrong.length+' 道待复习错题、'+data.history.length+' 条考试记录。');
 }
 $('file').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;const m=$('importMsg');m.classList.remove('hide');m.textContent='正在读取并检查题目…';
+ const file=e.target.files[0];if(!file)return;lastIssues=[];const m=$('importMsg');m.classList.remove('hide');m.textContent='正在读取并检查题目…';
  try{
   const result=await extract(file);let qs=[];
   if(typeof result==='string'){qs=parseText(result);lastIssues=qs.issues||[]}
@@ -463,7 +463,7 @@ function renderResult(rec,questions,answers){
   const user=Array.isArray(a)?a.join('、'):a;
   if(!g.auto){
    const value=Object.prototype.hasOwnProperty.call(rec.manualScores||{},q.id)?rec.manualScores[q.id]:'';
-   return '<div class="qitem"><span class="pill">'+typeName(q.type)+'</span> <b>主观题 / 待自评</b><p>'+(i+1)+'. '+esc(q.stem)+'</p>'+(q.imageData?'<img class="qimage" src="'+esc(q.imageData)+'" alt="题目图片">':'')+
+   return '<div class="qitem"><span class="pill">'+typeName(q.type)+'</span> <b>'+(isSubjective(q.type)?'主观题 / 待自评':'标准答案缺失 / 待人工核对')+'</b><p>'+(i+1)+'. '+esc(q.stem)+'</p>'+(q.imageData?'<img class="qimage" src="'+esc(q.imageData)+'" alt="题目图片">':'')+
     '<div class="sub">你的作答：'+esc(user||'未作答')+'<br>参考答案：'+esc(q.answer||'未提供')+(q.explain?'<br>解析：'+esc(q.explain):'')+'</div>'+
     '<div class="row"><label class="sub">自评分（满分 '+g.max+'）</label><input type="number" min="0" max="'+g.max+'" step="0.5" class="gradeInput" data-grade="'+esc(q.id)+'" value="'+esc(value)+'" style="max-width:110px"><button data-save-grade="'+esc(q.id)+'" class="small-btn">保存评分</button></div></div>';
   }
