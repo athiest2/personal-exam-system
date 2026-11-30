@@ -383,7 +383,6 @@ $('bulkDelete').onclick=()=>{
  selectedQuestionIds.clear();save();renderBank();
  alert('已删除 '+ids.length+' 道题。');
 };
-$('bankGroupFilter').onchange=()=>{selectedQuestionIds.clear();renderBank()};
 $('wrongGroupFilter').onchange=renderWrong;
 $('bulkMove').onclick=()=>{
  const group=$('bankGroupFilter').value||'all',target=$('bulkGroup').value||'未分组',term=$('search').value.toLowerCase();
